@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Local TLS certificates & private keys (never commit!)
+certs/
+*.pem
+*.key
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

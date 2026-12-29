@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>AirBeam — Local Wi-Fi File Transfer</title>
+  <meta name="description" content="Fast, private peer-to-peer file and text transfer directly over your local Wi-Fi network with zero cloud servers.">
+  <meta name="theme-color" content="#0B0F19">
+  <meta name="background-color" content="#0B0F19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AirBeam">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180.png">
+
+  <link rel="stylesheet" href="/css/tokens.css?v=2">
+  <link rel="stylesheet" href="/css/base.css?v=2">
+  <link rel="stylesheet" href="/css/components.css?v=2">
+</head>
+<body>
+  <!-- Ambient Drifting Gradient Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb--indigo"></div>
+    <div class="orb orb--cyan"></div>
+    <div class="orb orb--violet"></div>
+    <div class="ambient-vignette"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar__brand">
+        <img class="brand-mark" src="/icons/icon.svg" alt="" width="34" height="34">
+        <div>
+          <h1 class="brand-title">AirBeam</h1>
+          <div class="brand-sub">Direct LAN Transfer</div>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <button id="btn-install" class="pill pill--install hidden" type="button" aria-label="Install AirBeam App">
+          <span id="install-icon"></span>
+          <span class="install-label-full">Install App</span>
+          <span class="install-label-short">Install</span>
+          <span id="btn-install-dismiss" class="install-dismiss" role="button" tabindex="0" aria-label="Dismiss install prompt"></span>
+        </button>
+
+        <button id="btn-status" class="pill pill--status" type="button" title="Local Wi-Fi network info" aria-label="Network status">
+          <span id="status-dot" class="status-dot" data-state="connecting"></span>
+          <span id="status-ip" class="status-ip-text">Connecting…</span>
+        </button>
+
+        <button id="btn-device" class="pill pill--device" type="button" title="Edit device nickname &amp; icon" aria-label="Edit your device identity">
+          <span id="self-pill-dot" class="device-dot" style="background:#06B6D4"></span>
+          <span id="self-pill-name" class="pill--device-name">Setting up…</span>
+        </button>
+
+        <button id="btn-share-text" class="pill pill--icon" type="button" title="Send text or clipboard snippet" aria-label="Send text snippet"></button>
+
+        <button id="btn-history" class="pill pill--icon" type="button" title="Transfer history" aria-label="Open transfer history">
+          <span id="history-icon"></span>
+          <span id="history-badge" class="badge-count hidden">0</span>
+        </button>
+
+        <button id="btn-qr" class="pill pill--icon" type="button" title="Connect phone via QR code" aria-label="Show QR code to connect other devices"></button>
+      </div>
+    </header>
+
+    <!-- Centerpiece: Peer-Discovery Radar Stage -->
+    <main id="radar-stage" class="radar-stage" aria-label="Nearby devices radar">
+      <div class="radar-geometry" aria-hidden="true">
+        <div class="radar-ring radar-ring--1"></div>
+        <div class="radar-ring radar-ring--2"></div>
+        <div class="radar-ring radar-ring--3"></div>
+        <div class="radar-ring radar-ring--4"></div>
+        <div class="radar-pulse-ring"></div>
+        <div class="radar-pulse-ring radar-pulse-ring--2"></div>
+        <div class="radar-pulse-ring radar-pulse-ring--3"></div>
+      </div>
+
+      <!-- Active Transfer Beam SVG Overlay -->
+      <svg id="beam-layer" class="beam-layer" aria-hidden="true">
+        <defs>
+          <linearGradient id="beam-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#06B6D4"/>
+            <stop offset="50%" stop-color="#22D3EE"/>
+            <stop offset="100%" stop-color="#8B5CF6"/>
+          </linearGradient>
+          <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#06B6D4"/>
+            <stop offset="100%" stop-color="#8B5CF6"/>
+          </linearGradient>
+        </defs>
+        <g id="beam-paths"></g>
+      </svg>
+
+      <!-- Live Transfer HUD -->
+      <div id="transfer-hud" class="transfer-hud hidden" role="status" aria-live="polite">
+        <div class="transfer-hud__row">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span id="hud-direction" class="transfer-hud__tag">Sending</span>
+            <span id="hud-title" class="transfer-hud__title">Preparing…</span>
+          </div>
+          <span id="hud-transport" class="transfer-hud__tag">P2P WebRTC</span>
+        </div>
+        <div class="transfer-hud__bar">
+          <div id="hud-fill" class="transfer-hud__fill"></div>
+        </div>
+        <div class="transfer-hud__stats">
+          <span id="hud-progress-text">0% · 0 MB / 0 MB</span>
+          <span id="hud-speed-eta">0.0 MB/s · ETA —</span>
+          <button id="btn-hud-cancel" class="btn btn--danger btn--sm" type="button" style="height:26px;padding:0 10px;font-size:0.72rem;">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Center Node (You) -->
+      <div id="self-node" class="self-node">
+        <button id="self-avatar-btn" class="self-avatar" type="button" aria-label="Edit your device name and icon">
+          <span id="self-avatar-icon"></span>
+        </button>
+        <div class="self-meta">
+          <div class="self-label">You</div>
+          <div id="self-node-name" class="self-name">Connecting…</div>
+        </div>
+      </div>
+
+      <!-- Dynamically Positioned Orbiting Peer Nodes -->
+      <div id="peers-layer" class="peers-layer" aria-label="Discovered peers"></div>
+
+      <!-- Subtle Empty-State Hint -->
+      <div id="radar-empty" class="radar-empty">
+        <span id="radar-empty-text">Scanning local Wi-Fi… Open on another device to connect.</span>
+        <button id="btn-empty-qr" class="radar-empty__cta" type="button">Show QR</button>
+      </div>
+    </main>
+
+    <!-- Bottom Floating Drop Zone Dock -->
+    <footer class="bottom-dock">
+      <div id="queue-bar" class="queue-bar hidden" role="status">
+        <div class="queue-bar__info">
+          <div id="queue-title" class="queue-bar__title">2 files ready</div>
+          <div id="queue-hint" class="queue-bar__hint">Tap a device on the radar to send</div>
+        </div>
+        <div class="queue-bar__actions">
+          <button id="btn-queue-send" class="btn btn--primary btn--sm hidden" type="button">Send</button>
+          <button id="btn-queue-clear" class="btn btn--glass btn--sm" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div id="drop-zone" class="drop-zone">
+        <div class="drop-zone__lead">
+          <div id="drop-zone-icon" class="drop-zone__icon"></div>
+          <div class="drop-zone__text">
+            <div class="drop-zone__title">Drop files anywhere to beam</div>
+            <div class="drop-zone__sub">Multi-file &amp; large file safe · Local Wi-Fi only</div>
+          </div>
+        </div>
+        <div class="drop-zone__actions">
+          <button id="btn-browse" class="btn btn--primary btn--sm" type="button">Browse Files</button>
+          <button id="btn-dock-text" class="btn btn--glass btn--sm" type="button">Send Text</button>
+        </div>
+      </div>
+      <input id="file-input" type="file" multiple class="hidden" aria-hidden="true">
+    </footer>
+  </div>
+
+  <!-- Full-Viewport Drag Overlay -->
+  <div id="drag-overlay" class="drag-overlay" aria-hidden="true">
+    <div class="drag-overlay__frame">
+      <div id="drag-overlay-icon" class="drag-overlay__icon"></div>
+      <div class="drag-overlay__title">Drop to prepare transfer</div>
+      <div class="drag-overlay__sub">Drop onto a specific device node to send immediately, or release to queue</div>
+    </div>
+  </div>
+
+  <!-- Transfer History Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="history-drawer" class="history-drawer" aria-label="Transfer history" aria-hidden="true">
+    <div class="drawer__header">
+      <div>
+        <div class="drawer__title">Transfer History</div>
+        <div class="modal__subtitle" id="history-subtitle">Local session &amp; recent beams</div>
+      </div>
+      <div class="drawer__actions">
+        <button id="btn-clear-history" class="btn btn--glass btn--sm" type="button">Clear</button>
+        <button id="btn-close-history" class="icon-close" type="button" aria-label="Close history"></button>
+      </div>
+    </div>
+    <div id="history-list" class="drawer__body scroll-area">
+      <div class="history-empty">No transfers yet. Drop a file or send a text snippet to get started.</div>
+    </div>
+  </aside>
+
+  <!-- Modal Container -->
+  <div id="modal-root"></div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="/js/app.js?v=2"></script>
+</body>
+</html>

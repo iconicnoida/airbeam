@@ -1,0 +1,5791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>AirBeam — Local Wi-Fi File Transfer</title>
+  <meta name="description" content="Fast, private peer-to-peer file and text transfer directly over your local Wi-Fi network with zero cloud servers.">
+  <meta name="theme-color" content="#0B0F19">
+  <meta name="background-color" content="#0B0F19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AirBeam">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYWItZ3JhZCIgeDE9IjE2IiB5MT0iMTYiIHgyPSIxMTIiIHkyPSIxMTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA2QjZENCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImFiLWJnIiBjeD0iMjglIiBjeT0iMjIlIiByPSI4NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMTcyQTQ2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMEIwRjE5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFBMTMzOCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIyOCIgZmlsbD0idXJsKCNhYi1iZykiLz4KICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI0NiIgc3Ryb2tlPSJ1cmwoI2FiLWdyYWQpIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjIxMCA4MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjU1Ii8+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMzIiIHN0cm9rZT0idXJsKCNhYi1ncmFkKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtZGFzaGFycmF5PSIxNTUgNTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC44MiIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjE4IiBzdHJva2U9InVybCgjYWItZ3JhZCkiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtZGFzaGFycmF5PSI5MCAyOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGxpbmUgeDE9IjY0IiB5MT0iNjQiIHgyPSI5NCIgeTI9IjM2IiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iOTQiIGN5PSIzNiIgcj0iNS41IiBmaWxsPSIjRjhGQUZDIi8+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iOSIgZmlsbD0iI0Y4RkFGQyIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQuNSIgZmlsbD0iIzA2QjZENCIvPgo8L3N2Zz4K">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYWItZ3JhZCIgeDE9IjE2IiB5MT0iMTYiIHgyPSIxMTIiIHkyPSIxMTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA2QjZENCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImFiLWJnIiBjeD0iMjglIiBjeT0iMjIlIiByPSI4NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMTcyQTQ2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMEIwRjE5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFBMTMzOCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIyOCIgZmlsbD0idXJsKCNhYi1iZykiLz4KICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI0NiIgc3Ryb2tlPSJ1cmwoI2FiLWdyYWQpIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjIxMCA4MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjU1Ii8+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMzIiIHN0cm9rZT0idXJsKCNhYi1ncmFkKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtZGFzaGFycmF5PSIxNTUgNTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC44MiIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjE4IiBzdHJva2U9InVybCgjYWItZ3JhZCkiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtZGFzaGFycmF5PSI5MCAyOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGxpbmUgeDE9IjY0IiB5MT0iNjQiIHgyPSI5NCIgeTI9IjM2IiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iOTQiIGN5PSIzNiIgcj0iNS41IiBmaWxsPSIjRjhGQUZDIi8+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iOSIgZmlsbD0iI0Y4RkFGQyIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQuNSIgZmlsbD0iIzA2QjZENCIvPgo8L3N2Zz4K">
+  <style>
+/* Self-hosted geometric sans-serif — works on isolated LANs with zero internet access */
+
+
+
+
+
+
+:root {
+  /* Core Palette */
+  --bg: #0B0F19;
+  --bg-elevated: #111827;
+  --orb-indigo: #4F46E5;
+  --orb-cyan: #06B6D4;
+  --orb-violet: #7C3AED;
+
+  /* Translucent Glass Surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-hover: rgba(255, 255, 255, 0.09);
+  --glass-bg-strong: rgba(15, 23, 42, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-strong: rgba(255, 255, 255, 0.18);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --glass-blur: blur(16px);
+  --glass-blur-heavy: blur(24px);
+
+  /* Accents */
+  --cyan: #06B6D4;
+  --cyan-soft: #22D3EE;
+  --violet: #8B5CF6;
+  --accent-grad: linear-gradient(135deg, #06B6D4 0%, #8B5CF6 100%);
+  --accent-grad-hover: linear-gradient(135deg, #22D3EE 0%, #A78BFA 100%);
+
+  /* Status Colors */
+  --emerald: #10B981;
+  --amber: #F59E0B;
+  --rose: #F43F5E;
+
+  /* Text Hierarchy */
+  --text: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Shadows */
+  --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.42), var(--glass-highlight);
+  --shadow-glow-cyan: 0 0 28px rgba(6, 182, 212, 0.28);
+  --shadow-glow-accent: 0 8px 28px rgba(6, 182, 212, 0.25), 0 4px 16px rgba(139, 92, 246, 0.25);
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Safe-area insets */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
+  /* Layers */
+  --z-bg: 0;
+  --z-stage: 10;
+  --z-beam: 15;
+  --z-nodes: 20;
+  --z-dock: 30;
+  --z-topbar: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-drag: 70;
+  --z-toast: 80;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"] {
+  font-family: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--cyan-soft);
+  outline-offset: 2px;
+}
+
+input,
+textarea,
+.selectable-text {
+  font-family: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Ambient Drifting Orbs Background */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bg);
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(15, 23, 42, 0.35), transparent 70%),
+    var(--bg);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.42;
+  will-change: transform;
+}
+
+.orb--indigo {
+  width: min(58vw, 680px);
+  height: min(58vw, 680px);
+  top: -18%;
+  left: -12%;
+  background: radial-gradient(circle, var(--orb-indigo) 0%, rgba(79, 70, 229, 0) 70%);
+  animation: orb-drift-a 26s ease-in-out infinite alternate;
+}
+
+.orb--cyan {
+  width: min(54vw, 620px);
+  height: min(54vw, 620px);
+  bottom: -20%;
+  right: -12%;
+  background: radial-gradient(circle, var(--orb-cyan) 0%, rgba(6, 182, 212, 0) 70%);
+  opacity: 0.34;
+  animation: orb-drift-b 30s ease-in-out infinite alternate;
+}
+
+.orb--violet {
+  width: min(40vw, 460px);
+  height: min(40vw, 460px);
+  top: 42%;
+  left: 55%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(139, 92, 246, 0) 70%);
+  opacity: 0.24;
+  animation: orb-drift-c 34s ease-in-out infinite alternate;
+}
+
+/* Subtle film-grain depth so surfaces never feel flat */
+.ambient-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(5, 8, 15, 0.65) 100%);
+}
+
+@keyframes orb-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(9%, 11%, 0) scale(1.08); }
+  100% { transform: translate3d(3%, 18%, 0) scale(0.95); }
+}
+
+@keyframes orb-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-11%, -8%, 0) scale(1.1); }
+  100% { transform: translate3d(-4%, -16%, 0) scale(0.94); }
+}
+
+@keyframes orb-drift-c {
+  0% { transform: translate3d(-50%, -50%, 0) scale(0.9); }
+  50% { transform: translate3d(-38%, -62%, 0) scale(1.12); }
+  100% { transform: translate3d(-60%, -44%, 0) scale(0.96); }
+}
+
+/* App Shell */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  padding-top: var(--sat);
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+  padding-bottom: var(--sab);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.glass-surface {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Scrollbars inside drawers/modals */
+.scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+.scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 999px;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .radar-pulse-ring,
+  .peer-node-float,
+  .beam-particle {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ================= TOP BAR ================= */
+.topbar {
+  position: relative;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px 10px;
+  flex-shrink: 0;
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(6, 182, 212, 0.28));
+}
+
+.brand-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.2s var(--ease-spring);
+}
+
+.pill:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-strong);
+}
+
+.pill:active {
+  transform: scale(0.96);
+}
+
+.pill--icon {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pill--icon > span:not(.badge-count) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.pill--icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.pill--install > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.pill--install svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.pill--device {
+  max-width: 210px;
+}
+
+.pill--device-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.device-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.device-dot svg {
+  width: 58%;
+  height: 58%;
+  display: block;
+}
+
+.pill--status {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--amber);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+  transition: background 0.25s, box-shadow 0.25s;
+}
+
+.status-dot[data-state="online"] {
+  background: var(--emerald);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+}
+
+.status-dot[data-state="offline"] {
+  background: var(--rose);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.75);
+}
+
+.pill--install {
+  background: var(--accent-grad);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: var(--shadow-glow-accent);
+  padding-right: 6px;
+}
+
+.pill--install:hover {
+  background: var(--accent-grad-hover);
+  transform: translateY(-1px);
+}
+
+.install-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(11, 15, 25, 0.24);
+  margin-left: 2px;
+  transition: background 0.15s;
+}
+
+.install-dismiss:hover {
+  background: rgba(11, 15, 25, 0.45);
+}
+
+.badge-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: #06232B;
+  font-size: 0.66rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.5);
+}
+
+/* ================= BUTTONS ================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s var(--ease-spring), filter 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn--primary {
+  background: var(--accent-grad);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-glow-accent);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.btn--primary:hover {
+  background: var(--accent-grad-hover);
+  transform: translateY(-1px);
+}
+
+.btn--glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+  color: var(--text);
+}
+
+.btn--glass:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-strong);
+}
+
+.btn--danger {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.32);
+  color: #FDA4AF;
+}
+
+.btn--danger:hover {
+  background: rgba(244, 63, 94, 0.24);
+  border-color: rgba(244, 63, 94, 0.52);
+}
+
+.btn--sm {
+  height: 34px;
+  padding: 0 13px;
+  font-size: 0.78rem;
+}
+
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* ================= RADAR STAGE ================= */
+.radar-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: var(--z-stage);
+}
+
+.radar-geometry {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.radar-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.radar-ring--1 { width: 220px; height: 220px; border-color: rgba(6, 182, 212, 0.12); }
+.radar-ring--2 { width: 390px; height: 390px; border-style: dashed; border-color: rgba(255, 255, 255, 0.075); }
+.radar-ring--3 { width: 560px; height: 560px; }
+.radar-ring--4 { width: 740px; height: 740px; border-color: rgba(255, 255, 255, 0.038); }
+
+/* Smooth Expanding Concentric Ripple Pulses */
+.radar-pulse-ring {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(6, 182, 212, 0.45);
+  box-shadow: 0 0 24px rgba(6, 182, 212, 0.12);
+  opacity: 0;
+  animation: radar-pulse 4.8s var(--ease-out) infinite;
+}
+
+.radar-pulse-ring--2 { animation-delay: 1.6s; border-color: rgba(99, 102, 241, 0.36); }
+.radar-pulse-ring--3 { animation-delay: 3.2s; border-color: rgba(6, 182, 212, 0.28); }
+
+@keyframes radar-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.72;
+  }
+  70% {
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(5.6);
+    opacity: 0;
+  }
+}
+
+/* Active Transfer SVG Beam Overlay */
+.beam-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-beam);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.beam-path-bg {
+  fill: none;
+  stroke: rgba(6, 182, 212, 0.16);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: blur(4px);
+}
+
+.beam-path-core {
+  fill: none;
+  stroke: url(#beam-gradient);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 10 8;
+  animation: beam-flow 0.9s linear infinite;
+}
+
+.beam-particle {
+  filter: drop-shadow(0 0 6px #22D3EE);
+}
+
+@keyframes beam-flow {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Center Self Node */
+.self-node {
+  position: relative;
+  z-index: var(--z-nodes);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.self-avatar {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(6, 182, 212, 0.24), rgba(139, 92, 246, 0.22));
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow:
+    0 0 0 8px rgba(6, 182, 212, 0.08),
+    0 0 42px rgba(6, 182, 212, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  color: #F8FAFC;
+  transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-out);
+}
+
+.self-avatar:hover {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 10px rgba(6, 182, 212, 0.12),
+    0 0 54px rgba(6, 182, 212, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.self-avatar > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.self-avatar svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.peer-device-icon-slot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.self-meta {
+  text-align: center;
+  line-height: 1.25;
+}
+
+.self-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan-soft);
+}
+
+.self-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+/* Empty State Whisper */
+.radar-empty {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-nodes);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 9px 16px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+  line-height: 1.4;
+  text-align: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.radar-empty.hidden-soft {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+}
+
+.radar-empty__cta {
+  color: var(--cyan-soft);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Orbiting Peer Nodes Container */
+.peers-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-nodes);
+  pointer-events: none;
+}
+
+.peer-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)));
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.55s var(--ease-spring), opacity 0.35s var(--ease-out);
+  animation: peer-pop-in 0.55s var(--ease-spring) backwards;
+}
+
+.peer-node.is-leaving {
+  opacity: 0;
+  transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px))) scale(0.5);
+  pointer-events: none;
+}
+
+@keyframes peer-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px))) scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px))) scale(1);
+  }
+}
+
+.peer-node-float {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: peer-breathe 4.4s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+@keyframes peer-breathe {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.peer-avatar-btn {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.24s var(--ease-spring), border-color 0.2s, box-shadow 0.24s;
+}
+
+.peer-avatar-btn::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, var(--peer-color, #06B6D4), transparent 72%);
+  opacity: 0.34;
+  transition: opacity 0.2s;
+}
+
+.peer-avatar-btn svg.peer-device-icon {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  color: #F8FAFC;
+}
+
+.peer-avatar-btn:hover {
+  transform: scale(1.09);
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: 0 14px 36px rgba(6, 182, 212, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.peer-avatar-btn:hover::before {
+  opacity: 0.52;
+}
+
+.peer-node.is-drop-target .peer-avatar-btn {
+  transform: scale(1.18);
+  border: 2px dashed var(--cyan-soft);
+  box-shadow: 0 0 0 10px rgba(6, 182, 212, 0.18), 0 0 38px rgba(6, 182, 212, 0.5);
+}
+
+.peer-node.is-completed .peer-avatar-btn {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.16), 0 0 34px rgba(16, 185, 129, 0.45);
+}
+
+.peer-node.is-pending .peer-avatar-btn {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.15), 0 0 28px rgba(245, 158, 11, 0.32);
+}
+
+.peer-node.is-error .peer-avatar-btn {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.16);
+}
+
+/* Circular Progress Ring around peer */
+.peer-progress-ring {
+  position: absolute;
+  inset: -6px;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.peer-node.is-transferring .peer-progress-ring,
+.peer-node.is-completed .peer-progress-ring,
+.peer-node.is-pending .peer-progress-ring {
+  opacity: 1;
+}
+
+.peer-progress-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 3.5;
+}
+
+.peer-progress-fill {
+  fill: none;
+  stroke: url(#ring-gradient);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 245;
+  stroke-dashoffset: 245;
+  transition: stroke-dashoffset 0.18s linear, stroke 0.25s;
+}
+
+.peer-node.is-completed .peer-progress-fill {
+  stroke: var(--emerald);
+}
+
+.peer-node.is-pending .peer-progress-fill {
+  stroke: var(--amber);
+  stroke-dasharray: 38 207;
+  animation: pending-spin 1.4s linear infinite;
+  transform-origin: 42px 42px;
+}
+
+@keyframes pending-spin {
+  to { transform: rotate(360deg); }
+}
+
+.peer-status-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: var(--cyan-soft);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+  transition: transform 0.2s var(--ease-spring), background 0.2s;
+}
+
+.peer-status-badge svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.peer-status-badge--done {
+  background: var(--emerald);
+  border-color: #6EE7B7;
+  color: #052E16;
+  animation: check-pop 0.45s var(--ease-spring);
+}
+
+.peer-status-badge--text:hover {
+  transform: scale(1.18);
+  background: var(--cyan);
+  color: #06232B;
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0.2); }
+  100% { transform: scale(1); }
+}
+
+.peer-caption {
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(11, 15, 25, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-width: 148px;
+}
+
+.peer-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.peer-sub {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.peer-pct-pill {
+  margin-top: 1px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--cyan-soft);
+}
+
+/* Active Transfer Live HUD */
+.transfer-hud {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-nodes);
+  width: min(460px, calc(100vw - 28px));
+  padding: 13px 16px;
+  border-radius: var(--r-lg);
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), 0 0 32px rgba(6, 182, 212, 0.14);
+  animation: sheet-in 0.35s var(--ease-spring);
+}
+
+.transfer-hud__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.transfer-hud__title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transfer-hud__tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: rgba(6, 182, 212, 0.14);
+  color: var(--cyan-soft);
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  flex-shrink: 0;
+}
+
+.transfer-hud__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  margin: 10px 0 8px;
+  overflow: hidden;
+}
+
+.transfer-hud__fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.65);
+  transition: width 0.18s linear;
+}
+
+.transfer-hud__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+/* ================= BOTTOM FLOATING DROP DOCK ================= */
+.bottom-dock {
+  position: relative;
+  z-index: var(--z-dock);
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.queue-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(680px, 100%);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: rgba(6, 182, 212, 0.11);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(6, 182, 212, 0.34);
+  animation: sheet-in 0.32s var(--ease-spring);
+}
+
+.queue-bar__info {
+  min-width: 0;
+  font-size: 0.82rem;
+}
+
+.queue-bar__title {
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-bar__hint {
+  font-size: 0.73rem;
+  color: var(--cyan-soft);
+}
+
+.queue-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(680px, 100%);
+  padding: 12px 16px;
+  border-radius: var(--r-xl);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  box-shadow: var(--shadow-glass);
+  transition: transform 0.25s var(--ease-spring), border-color 0.2s, background 0.2s, box-shadow 0.25s;
+}
+
+.drop-zone:hover {
+  border-color: rgba(6, 182, 212, 0.42);
+  background: rgba(255, 255, 255, 0.065);
+}
+
+.drop-zone__lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.drop-zone__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 182, 212, 0.14);
+  border: 1px solid rgba(6, 182, 212, 0.26);
+  color: var(--cyan-soft);
+  flex-shrink: 0;
+}
+
+.drop-zone__icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.drop-zone__text {
+  min-width: 0;
+}
+
+.drop-zone__title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drop-zone__sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drop-zone__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Full-Viewport Drag Overlay */
+.drag-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drag);
+  background: rgba(7, 11, 20, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-out);
+}
+
+.drag-overlay.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drag-overlay__frame {
+  width: min(560px, 100%);
+  padding: 46px 28px;
+  border-radius: 32px;
+  border: 2px dashed var(--cyan-soft);
+  background: rgba(6, 182, 212, 0.08);
+  box-shadow: 0 0 60px rgba(6, 182, 212, 0.28), inset 0 0 36px rgba(6, 182, 212, 0.08);
+  text-align: center;
+  transform: scale(0.92);
+  transition: transform 0.3s var(--ease-spring);
+  pointer-events: none;
+}
+
+.drag-overlay.is-active .drag-overlay__frame {
+  transform: scale(1);
+}
+
+.drag-overlay__icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: var(--shadow-glow-accent);
+}
+
+.drag-overlay__icon svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.drag-overlay__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.drag-overlay__sub {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+/* ================= HISTORY DRAWER ================= */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  background: rgba(4, 7, 14, 0.45);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease-out);
+}
+
+.drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.history-drawer {
+  position: fixed;
+  top: calc(12px + var(--sat));
+  right: calc(12px + var(--sar));
+  bottom: calc(12px + var(--sab));
+  width: min(370px, calc(100vw - 24px));
+  z-index: calc(var(--z-drawer) + 1);
+  border-radius: var(--r-xl);
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(calc(100% + 28px));
+  transition: transform 0.36s var(--ease-spring);
+}
+
+.history-drawer.is-open {
+  transform: translateX(0);
+}
+
+.drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.drawer__title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.drawer__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drawer__body {
+  flex: 1;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  padding: 28px 16px;
+}
+
+.history-item {
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-item__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history-item__name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.history-item__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.history-snippet {
+  font-size: 0.78rem;
+  color: #CBD5E1;
+  background: rgba(11, 15, 25, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 8px 10px;
+  max-height: 74px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.status-chip {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  flex-shrink: 0;
+}
+
+.status-chip--done {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6EE7B7;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-chip--pending {
+  background: rgba(245, 158, 11, 0.14);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-chip--error {
+  background: rgba(244, 63, 94, 0.14);
+  color: #FDA4AF;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+/* ================= MODALS & SHEETS ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(4, 7, 14, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fade-in 0.2s var(--ease-out);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-card {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-xl);
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.62), var(--glass-highlight);
+  overflow: hidden;
+  animation: sheet-in 0.34s var(--ease-spring);
+}
+
+@keyframes sheet-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+
+.modal__title {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.modal__subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.modal__body {
+  padding: 6px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.modal__footer--split {
+  justify-content: space-between;
+}
+
+.icon-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: background 0.16s, color 0.16s;
+}
+
+.icon-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.icon-close svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* QR Code Container */
+.qr-box {
+  width: 224px;
+  height: 224px;
+  margin: 4px auto;
+  padding: 12px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 36px rgba(6, 182, 212, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.url-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--r-md);
+  background: rgba(11, 15, 25, 0.65);
+  border: 1px solid var(--glass-border);
+}
+
+.url-copy-row code {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--cyan-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iface-select {
+  width: 100%;
+  height: 38px;
+  border-radius: var(--r-sm);
+  background: rgba(11, 15, 25, 0.7);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.info-note {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background: rgba(245, 158, 11, 0.09);
+  border: 1px solid rgba(245, 158, 11, 0.24);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+
+.info-note--ok {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.26);
+  color: #A7F3D0;
+}
+
+.info-note code {
+  font-family: var(--font-mono);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.72rem;
+}
+
+/* Form Controls */
+.field-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.text-input,
+.text-area {
+  width: 100%;
+  border-radius: var(--r-md);
+  background: rgba(11, 15, 25, 0.65);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  padding: 11px 13px;
+  font-size: 0.88rem;
+  transition: border-color 0.2s;
+}
+
+.text-input:focus,
+.text-area:focus {
+  border-color: var(--cyan-soft);
+  outline: none;
+}
+
+.text-area {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.type-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.type-option.is-selected {
+  background: rgba(6, 182, 212, 0.15);
+  border-color: var(--cyan-soft);
+  color: var(--text);
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: transform 0.18s var(--ease-spring), border-color 0.18s;
+}
+
+.color-swatch.is-selected {
+  transform: scale(1.18);
+  border-color: #FFFFFF;
+}
+
+/* File list in Incoming Modal */
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 200px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.file-row__name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.file-row__size {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.peer-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.peer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  font-size: 0.8rem;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.peer-chip.is-selected {
+  background: rgba(6, 182, 212, 0.18);
+  border-color: var(--cyan-soft);
+}
+
+/* iOS Step List */
+.ios-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.ios-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  font-size: 0.84rem;
+}
+
+.ios-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ================= TOAST NOTIFICATIONS ================= */
+.toast-stack {
+  position: fixed;
+  top: calc(68px + var(--sat));
+  right: calc(16px + var(--sar));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(340px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  animation: toast-in 0.32s var(--ease-spring);
+}
+
+.toast.is-exiting {
+  opacity: 0;
+  transform: translateX(20px) scale(0.95);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+@keyframes toast-in {
+  0% { opacity: 0; transform: translateX(24px) scale(0.92); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.toast__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+  background: var(--cyan);
+}
+
+.toast--success .toast__dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+.toast--warning .toast__dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.toast--error .toast__dot { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+
+.toast__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast__title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.toast__msg {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 720px) {
+  .topbar {
+    padding: 12px 14px 8px;
+    gap: 8px;
+  }
+
+  .brand-sub,
+  .pill--status .status-ip-text,
+  .pill--device .pill--device-name,
+  .pill--install .install-label-full {
+    display: none;
+  }
+
+  .pill--status {
+    padding: 0 10px;
+  }
+
+  .pill--device {
+    padding: 0 8px;
+  }
+
+  .drop-zone {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: var(--r-lg);
+    gap: 10px;
+  }
+
+  .drop-zone__actions {
+    width: 100%;
+  }
+
+  .drop-zone__actions .btn {
+    flex: 1;
+  }
+
+  .history-drawer {
+    top: auto;
+    left: calc(10px + var(--sal));
+    right: calc(10px + var(--sar));
+    bottom: calc(10px + var(--sab));
+    width: auto;
+    height: min(74dvh, 520px);
+    transform: translateY(calc(100% + 24px));
+  }
+
+  .history-drawer.is-open {
+    transform: translateY(0);
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .modal-card {
+    border-radius: 26px;
+  }
+
+  .self-avatar {
+    width: 74px;
+    height: 74px;
+  }
+
+  .peer-avatar-btn {
+    width: 62px;
+    height: 62px;
+  }
+
+  .peer-progress-ring {
+    width: 74px;
+    height: 74px;
+  }
+
+  .peer-node.is-pending .peer-progress-fill {
+    transform-origin: 37px 37px;
+  }
+
+  .toast-stack {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+
+  .radar-ring--1 { width: 170px; height: 170px; }
+  .radar-ring--2 { width: 290px; height: 290px; }
+  .radar-ring--3 { width: 410px; height: 410px; }
+  .radar-ring--4 { width: 540px; height: 540px; }
+}
+
+@media (min-width: 721px) {
+  .pill--install .install-label-short {
+    display: none;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Ambient Drifting Gradient Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb--indigo"></div>
+    <div class="orb orb--cyan"></div>
+    <div class="orb orb--violet"></div>
+    <div class="ambient-vignette"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar__brand">
+        <img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYWItZ3JhZCIgeDE9IjE2IiB5MT0iMTYiIHgyPSIxMTIiIHkyPSIxMTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA2QjZENCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM4QjVDRjYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImFiLWJnIiBjeD0iMjglIiBjeT0iMjIlIiByPSI4NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMTcyQTQ2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMEIwRjE5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFBMTMzOCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIyOCIgZmlsbD0idXJsKCNhYi1iZykiLz4KICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI0NiIgc3Ryb2tlPSJ1cmwoI2FiLWdyYWQpIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjIxMCA4MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjU1Ii8+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMzIiIHN0cm9rZT0idXJsKCNhYi1ncmFkKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtZGFzaGFycmF5PSIxNTUgNTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC44MiIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjE4IiBzdHJva2U9InVybCgjYWItZ3JhZCkiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtZGFzaGFycmF5PSI5MCAyOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGxpbmUgeDE9IjY0IiB5MT0iNjQiIHgyPSI5NCIgeTI9IjM2IiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iOTQiIGN5PSIzNiIgcj0iNS41IiBmaWxsPSIjRjhGQUZDIi8+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iOSIgZmlsbD0iI0Y4RkFGQyIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQuNSIgZmlsbD0iIzA2QjZENCIvPgo8L3N2Zz4K" alt="" width="34" height="34">
+        <div>
+          <h1 class="brand-title">AirBeam</h1>
+          <div class="brand-sub">Direct LAN Transfer</div>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <button id="btn-install" class="pill pill--install hidden" type="button" aria-label="Install AirBeam App">
+          <span id="install-icon"></span>
+          <span class="install-label-full">Install App</span>
+          <span class="install-label-short">Install</span>
+          <span id="btn-install-dismiss" class="install-dismiss" role="button" tabindex="0" aria-label="Dismiss install prompt"></span>
+        </button>
+
+        <button id="btn-status" class="pill pill--status" type="button" title="Local Wi-Fi network info" aria-label="Network status">
+          <span id="status-dot" class="status-dot" data-state="connecting"></span>
+          <span id="status-ip" class="status-ip-text">Connecting…</span>
+        </button>
+
+        <button id="btn-device" class="pill pill--device" type="button" title="Edit device nickname &amp; icon" aria-label="Edit your device identity">
+          <span id="self-pill-dot" class="device-dot" style="background:#06B6D4"></span>
+          <span id="self-pill-name" class="pill--device-name">Setting up…</span>
+        </button>
+
+        <button id="btn-share-text" class="pill pill--icon" type="button" title="Send text or clipboard snippet" aria-label="Send text snippet"></button>
+
+        <button id="btn-history" class="pill pill--icon" type="button" title="Transfer history" aria-label="Open transfer history">
+          <span id="history-icon"></span>
+          <span id="history-badge" class="badge-count hidden">0</span>
+        </button>
+
+        <button id="btn-qr" class="pill pill--icon" type="button" title="Connect phone via QR code" aria-label="Show QR code to connect other devices"></button>
+      </div>
+    </header>
+
+    <!-- Centerpiece: Peer-Discovery Radar Stage -->
+    <main id="radar-stage" class="radar-stage" aria-label="Nearby devices radar">
+      <div class="radar-geometry" aria-hidden="true">
+        <div class="radar-ring radar-ring--1"></div>
+        <div class="radar-ring radar-ring--2"></div>
+        <div class="radar-ring radar-ring--3"></div>
+        <div class="radar-ring radar-ring--4"></div>
+        <div class="radar-pulse-ring"></div>
+        <div class="radar-pulse-ring radar-pulse-ring--2"></div>
+        <div class="radar-pulse-ring radar-pulse-ring--3"></div>
+      </div>
+
+      <!-- Active Transfer Beam SVG Overlay -->
+      <svg id="beam-layer" class="beam-layer" aria-hidden="true">
+        <defs>
+          <linearGradient id="beam-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#06B6D4"/>
+            <stop offset="50%" stop-color="#22D3EE"/>
+            <stop offset="100%" stop-color="#8B5CF6"/>
+          </linearGradient>
+          <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#06B6D4"/>
+            <stop offset="100%" stop-color="#8B5CF6"/>
+          </linearGradient>
+        </defs>
+        <g id="beam-paths"></g>
+      </svg>
+
+      <!-- Live Transfer HUD -->
+      <div id="transfer-hud" class="transfer-hud hidden" role="status" aria-live="polite">
+        <div class="transfer-hud__row">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span id="hud-direction" class="transfer-hud__tag">Sending</span>
+            <span id="hud-title" class="transfer-hud__title">Preparing…</span>
+          </div>
+          <span id="hud-transport" class="transfer-hud__tag">P2P WebRTC</span>
+        </div>
+        <div class="transfer-hud__bar">
+          <div id="hud-fill" class="transfer-hud__fill"></div>
+        </div>
+        <div class="transfer-hud__stats">
+          <span id="hud-progress-text">0% · 0 MB / 0 MB</span>
+          <span id="hud-speed-eta">0.0 MB/s · ETA —</span>
+          <button id="btn-hud-cancel" class="btn btn--danger btn--sm" type="button" style="height:26px;padding:0 10px;font-size:0.72rem;">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Center Node (You) -->
+      <div id="self-node" class="self-node">
+        <button id="self-avatar-btn" class="self-avatar" type="button" aria-label="Edit your device name and icon">
+          <span id="self-avatar-icon"></span>
+        </button>
+        <div class="self-meta">
+          <div class="self-label">You</div>
+          <div id="self-node-name" class="self-name">Connecting…</div>
+        </div>
+      </div>
+
+      <!-- Dynamically Positioned Orbiting Peer Nodes -->
+      <div id="peers-layer" class="peers-layer" aria-label="Discovered peers"></div>
+
+      <!-- Subtle Empty-State Hint -->
+      <div id="radar-empty" class="radar-empty">
+        <span id="radar-empty-text">Scanning local Wi-Fi… Open on another device to connect.</span>
+        <button id="btn-empty-qr" class="radar-empty__cta" type="button">Show QR</button>
+      </div>
+    </main>
+
+    <!-- Bottom Floating Drop Zone Dock -->
+    <footer class="bottom-dock">
+      <div id="queue-bar" class="queue-bar hidden" role="status">
+        <div class="queue-bar__info">
+          <div id="queue-title" class="queue-bar__title">2 files ready</div>
+          <div id="queue-hint" class="queue-bar__hint">Tap a device on the radar to send</div>
+        </div>
+        <div class="queue-bar__actions">
+          <button id="btn-queue-send" class="btn btn--primary btn--sm hidden" type="button">Send</button>
+          <button id="btn-queue-clear" class="btn btn--glass btn--sm" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div id="drop-zone" class="drop-zone">
+        <div class="drop-zone__lead">
+          <div id="drop-zone-icon" class="drop-zone__icon"></div>
+          <div class="drop-zone__text">
+            <div class="drop-zone__title">Drop files anywhere to beam</div>
+            <div class="drop-zone__sub">Multi-file &amp; large file safe · Local Wi-Fi only</div>
+          </div>
+        </div>
+        <div class="drop-zone__actions">
+          <button id="btn-browse" class="btn btn--primary btn--sm" type="button">Browse Files</button>
+          <button id="btn-dock-text" class="btn btn--glass btn--sm" type="button">Send Text</button>
+        </div>
+      </div>
+      <input id="file-input" type="file" multiple class="hidden" aria-hidden="true">
+    </footer>
+  </div>
+
+  <!-- Full-Viewport Drag Overlay -->
+  <div id="drag-overlay" class="drag-overlay" aria-hidden="true">
+    <div class="drag-overlay__frame">
+      <div id="drag-overlay-icon" class="drag-overlay__icon"></div>
+      <div class="drag-overlay__title">Drop to prepare transfer</div>
+      <div class="drag-overlay__sub">Drop onto a specific device node to send immediately, or release to queue</div>
+    </div>
+  </div>
+
+  <!-- Transfer History Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="history-drawer" class="history-drawer" aria-label="Transfer history" aria-hidden="true">
+    <div class="drawer__header">
+      <div>
+        <div class="drawer__title">Transfer History</div>
+        <div class="modal__subtitle" id="history-subtitle">Local session &amp; recent beams</div>
+      </div>
+      <div class="drawer__actions">
+        <button id="btn-clear-history" class="btn btn--glass btn--sm" type="button">Clear</button>
+        <button id="btn-close-history" class="icon-close" type="button" aria-label="Close history"></button>
+      </div>
+    </div>
+    <div id="history-list" class="drawer__body scroll-area">
+      <div class="history-empty">No transfers yet. Drop a file or send a text snippet to get started.</div>
+    </div>
+  </aside>
+
+  <!-- Modal Container -->
+  <div id="modal-root"></div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script>
+(() => {
+'use strict';
+/* === icons.js === */
+/* Crisp minimal inline SVG icons (zero external CDN requests) */
+
+const base = (inner, viewBox = '0 0 24 24', sw = 1.9) =>
+  `<svg viewBox="${viewBox}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+
+const icons = {
+  phone: () => base('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'),
+  tablet: () => base('<rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18h2"/>'),
+  laptop: () => base('<rect x="4" y="4.5" width="16" height="11" rx="2"/><path d="M2.5 18.5h19"/>'),
+  desktop: () => base('<rect x="3" y="3.5" width="18" height="12.5" rx="2"/><path d="M8 20.5h8M12 16v4.5"/>'),
+
+  qr: () => base('<rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>'),
+  history: () => base('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/>'),
+  text: () => base('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4 4v-4.5"/> <path d="M8 8.5h8M8 12h5"/>'),
+  upload: () => base('<path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5"/><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/>'),
+  download: () => base('<path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5"/><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/>'),
+  close: () => base('<path d="M18 6 6 18M6 6l12 12"/>', '0 0 24 24', 2.2),
+  check: () => base('<path d="M5 12.5 10 17.5 19.5 6.5"/>', '0 0 24 24', 2.6),
+  copy: () => base('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  dice: () => base('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/>'),
+  install: () => base('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v5.5m0 0-2.5-2.5M12 13.5l2.5-2.5M8 20h8"/>'),
+  send: () => base('<path d="m21 3-9.5 18-2.8-7.7L1 10.5 21 3Z"/><path d="M21 3 8.7 13.3"/>'),
+  file: () => base('<path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5L14 2.5Z"/><path d="M14 2.5v5h5"/>'),
+};
+
+function deviceIcon(type) {
+  if (type === 'phone') return icons.phone();
+  if (type === 'tablet') return icons.tablet();
+  if (type === 'laptop') return icons.laptop();
+  return icons.desktop();
+}
+
+
+/* === utils.js === */
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatBytes(bytes) {
+  const n = Math.max(0, Number(bytes) || 0);
+  if (n < 1024) return `${Math.round(n)} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = n / 1024;
+  let unitIdx = 0;
+  while (value >= 1024 && unitIdx < units.length - 1) {
+    value /= 1024;
+    unitIdx += 1;
+  }
+  return `${value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2)} ${units[unitIdx]}`;
+}
+
+function formatSpeed(bytesPerSec) {
+  const bps = Math.max(0, Number(bytesPerSec) || 0);
+  if (bps < 1024) return `${Math.round(bps)} B/s`;
+  if (bps < 1024 * 1024) return `${(bps / 1024).toFixed(0)} KB/s`;
+  return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
+}
+
+function formatEta(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '—';
+  if (seconds < 60) return `${Math.max(1, Math.ceil(seconds))}s`;
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.ceil(seconds % 60);
+  if (mins < 60) return `${mins}m ${secs}s`;
+  const hrs = Math.floor(mins / 60);
+  return `${hrs}h ${mins % 60}m`;
+}
+
+function formatTime(ts) {
+  try {
+    return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+function sanitizeFilename(name) {
+  return String(name || 'file')
+    .replace(/[/\\]/g, '_')
+    .replace(/[\x00-\x1f\x7f]/g, '')
+    .trim() || 'file';
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.setAttribute('readonly', '');
+    el.style.position = 'fixed';
+    el.style.left = '-9999px';
+    document.body.appendChild(el);
+    el.select();
+    const ok = document.execCommand('copy');
+    el.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function isLikelyUrl(text) {
+  const trimmed = String(text || '').trim();
+  if (!/^https?:\/\/\S+$/i.test(trimmed)) return false;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function isStandalonePwa() {
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIosSafari() {
+  const ua = navigator.userAgent || '';
+  const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  return isIos && isSafari;
+}
+
+const AVATAR_COLORS = [
+  '#06B6D4',
+  '#8B5CF6',
+  '#3B82F6',
+  '#10B981',
+  '#F59E0B',
+  '#F43F5E',
+  '#14B8A6',
+  '#6366F1',
+];
+
+const ADJ = [
+  'Cyan', 'Solar', 'Indigo', 'Amber', 'Coral', 'Mint',
+  'Cobalt', 'Lunar', 'Velvet', 'Swift', 'Frost', 'Crimson',
+  'Silver', 'Jade', 'Azure', 'Ember', 'Nova', 'Breeze',
+];
+
+const NOUN = [
+  'Fox', 'Lynx', 'Otter', 'Finch', 'Panda', 'Falcon',
+  'Wolf', 'Koala', 'Crane', 'Hawk', 'Robin', 'Badger',
+  'Tiger', 'Heron', 'Whale', 'Seal', 'Raven', 'Puma',
+];
+
+function randomFunName() {
+  const a = ADJ[Math.floor(Math.random() * ADJ.length)];
+  const b = NOUN[Math.floor(Math.random() * NOUN.length)];
+  return `${a} ${b}`;
+}
+
+
+/* === storage.js === */
+const IDENTITY_KEY = 'airbeam.identity.v1';
+const HISTORY_KEY = 'airbeam.history.v1';
+const INSTALL_DISMISSED_KEY = 'airbeam.installDismissed.v1';
+const PEER_ID_KEY = 'airbeam.peerId.tab';
+const MAX_HISTORY = 50;
+
+function getOrCreateTabPeerId() {
+  try {
+    let id = sessionStorage.getItem(PEER_ID_KEY);
+    if (!id) {
+      id = `p_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      sessionStorage.setItem(PEER_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return `p_${Math.random().toString(36).slice(2, 14)}`;
+  }
+}
+
+function loadSavedIdentity() {
+  try {
+    const raw = localStorage.getItem(IDENTITY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      name: typeof parsed.name === 'string' ? parsed.name.slice(0, 28) : '',
+      color: typeof parsed.color === 'string' ? parsed.color : '',
+      deviceType: typeof parsed.deviceType === 'string' ? parsed.deviceType : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveIdentity(identity) {
+  try {
+    localStorage.setItem(IDENTITY_KEY, JSON.stringify({
+      name: identity.name,
+      color: identity.color,
+      deviceType: identity.deviceType,
+    }));
+  } catch {}
+}
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.slice(0, MAX_HISTORY) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(list) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+  } catch {}
+}
+
+function isInstallDismissed() {
+  try {
+    return localStorage.getItem(INSTALL_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setInstallDismissed(val) {
+  try {
+    if (val) localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+    else localStorage.removeItem(INSTALL_DISMISSED_KEY);
+  } catch {}
+}
+
+/* Consume Web Share Target payload stored by sw.js in IndexedDB */
+const SHARE_DB_NAME = 'airbeam-share-db';
+const SHARE_STORE = 'pending';
+
+async function consumeSharedPayload() {
+  if (!('indexedDB' in window)) return null;
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(SHARE_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(SHARE_STORE)) {
+          db.createObjectStore(SHARE_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onerror = () => resolve(null);
+      req.onsuccess = () => {
+        const db = req.result;
+        try {
+          const tx = db.transaction(SHARE_STORE, 'readwrite');
+          const store = tx.objectStore(SHARE_STORE);
+          const getReq = store.get('latest');
+          getReq.onsuccess = () => {
+            const val = getReq.result || null;
+            if (val) store.delete('latest');
+            resolve(val);
+          };
+          getReq.onerror = () => resolve(null);
+          tx.oncomplete = () => db.close();
+        } catch {
+          db.close();
+          resolve(null);
+        }
+      };
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+
+/* === signaling.js === */
+
+class SignalingClient {
+  constructor(options = {}) {
+    this.peerId = getOrCreateTabPeerId();
+    this.ws = null;
+    this.serverUrl = options.serverUrl || null;
+    this.reconnectAttempts = 0;
+    this.reconnectTimer = null;
+    this.pingTimer = null;
+    this.closedIntentionally = false;
+    /** @type {Map<string, Set<Function>>} */
+    this.listeners = new Map();
+    const params = new URLSearchParams(window.location.search);
+    this.room = params.get('room') || 'local';
+  }
+
+  setServerUrl(url) {
+    this.serverUrl = url || null;
+  }
+
+  on(event, fn) {
+    if (!this.listeners.has(event)) this.listeners.set(event, new Set());
+    this.listeners.get(event).add(fn);
+    return () => this.listeners.get(event)?.delete(fn);
+  }
+
+  emit(event, data) {
+    const set = this.listeners.get(event);
+    if (!set) return;
+    for (const fn of set) {
+      try { fn(data); } catch (err) { console.error('[AirBeam] listener error:', err); }
+    }
+  }
+
+  connect() {
+    this.closedIntentionally = false;
+    clearTimeout(this.reconnectTimer);
+    this.emit('status', 'connecting');
+
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const qs = new URLSearchParams({
+      peerId: this.peerId,
+      room: this.room,
+    });
+    const base = this.serverUrl
+      ? this.serverUrl.replace(/\/+$/, '').replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:')
+      : `${proto}//${window.location.host}/ws`;
+    const url = base.endsWith('/ws') ? `${base}?${qs.toString()}` : `${base}/ws?${qs.toString()}`;
+
+    let ws;
+    try {
+      ws = new WebSocket(url);
+    } catch {
+      this.scheduleReconnect();
+      return;
+    }
+
+    this.ws = ws;
+
+    ws.addEventListener('open', () => {
+      this.reconnectAttempts = 0;
+      this.emit('status', 'online');
+
+      const saved = loadSavedIdentity();
+      this.send({
+        type: 'join',
+        name: saved?.name || undefined,
+        color: saved?.color || undefined,
+        deviceType: saved?.deviceType || undefined,
+      });
+
+      clearInterval(this.pingTimer);
+      this.pingTimer = setInterval(() => {
+        if (this.ws?.readyState === WebSocket.OPEN) {
+          this.send({ type: 'ping' });
+        }
+      }, 20_000);
+    });
+
+    ws.addEventListener('message', (event) => {
+      let msg;
+      try {
+        msg = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg.type !== 'string') return;
+      this.emit(msg.type, msg);
+    });
+
+    ws.addEventListener('close', () => {
+      clearInterval(this.pingTimer);
+      if (this.closedIntentionally) {
+        this.emit('status', 'offline');
+        return;
+      }
+      this.emit('status', 'connecting');
+      this.scheduleReconnect();
+    });
+
+    ws.addEventListener('error', () => {
+      // close event handles reconnect
+    });
+  }
+
+  scheduleReconnect() {
+    clearTimeout(this.reconnectTimer);
+    const delay = Math.min(8000, 1000 * Math.pow(1.6, this.reconnectAttempts));
+    this.reconnectAttempts += 1;
+    this.emit('reconnecting', { delayMs: Math.round(delay) });
+    this.reconnectTimer = setTimeout(() => this.connect(), delay);
+  }
+
+  send(payload) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify(payload));
+      return true;
+    }
+    return false;
+  }
+
+  disconnect() {
+    this.closedIntentionally = true;
+    clearTimeout(this.reconnectTimer);
+    clearInterval(this.pingTimer);
+    try { this.ws?.close(); } catch {}
+  }
+}
+
+
+/* === transfer.js === */
+
+const CHUNK_SIZE = 64 * 1024; // 64 KB SCTP-safe WebRTC chunk size
+const MAX_BUFFERED_AMOUNT = 4 * 1024 * 1024; // 4 MB high-water mark
+const BUFFERED_LOW_THRESHOLD = 512 * 1024; // 512 KB low-water mark
+const WEBRTC_CONNECT_TIMEOUT_MS = 5500;
+const SW_STREAM_THRESHOLD_BYTES = 8 * 1024 * 1024; // Stream directly via SW for >= 8 MB files
+
+class SpeedTracker {
+  constructor(totalBytes) {
+    this.totalBytes = Math.max(0, totalBytes || 0);
+    this.transferredBytes = 0;
+    this.startedAt = performance.now();
+    this.lastSampleAt = this.startedAt;
+    this.lastSampleBytes = 0;
+    this.emaBps = 0;
+    this.lastEmitAt = 0;
+  }
+
+  update(totalTransferred, force = false) {
+    const now = performance.now();
+    this.transferredBytes = Math.min(totalTransferred, this.totalBytes || totalTransferred);
+    const dt = (now - this.lastSampleAt) / 1000;
+    if (dt >= 0.25) {
+      const instBps = (this.transferredBytes - this.lastSampleBytes) / dt;
+      this.emaBps = this.emaBps > 0 ? this.emaBps * 0.65 + instBps * 0.35 : instBps;
+      this.lastSampleAt = now;
+      this.lastSampleBytes = this.transferredBytes;
+    }
+
+    if (!force && now - this.lastEmitAt < 95) return null;
+    this.lastEmitAt = now;
+
+    const elapsedSec = Math.max(0.001, (now - this.startedAt) / 1000);
+    const avgBps = this.transferredBytes / elapsedSec;
+    const speed = this.emaBps > 0 ? this.emaBps : avgBps;
+    const percent = this.totalBytes > 0 ? Math.min(100, (this.transferredBytes / this.totalBytes) * 100) : 100;
+    const remaining = Math.max(0, this.totalBytes - this.transferredBytes);
+    const eta = speed > 0 ? remaining / speed : 0;
+
+    return {
+      bytes: this.transferredBytes,
+      total: this.totalBytes,
+      percent,
+      speed,
+      avgSpeed: avgBps,
+      eta,
+    };
+  }
+}
+
+/**
+ * Memory-safe file sink supporting:
+ * 1. File System Access API (direct to disk via FileSystemFileHandle)
+ * 2. Service Worker ReadableStream download proxy (zero-spike multi-GB downloads)
+ * 3. Blob anchor fallback (small files or when SW isn't controlling yet)
+ */
+async function createFileSink({ name, size, mime, fileHandle = null }) {
+  const safeName = sanitizeFilename(name);
+
+  // Strategy 1: User-selected FileSystemFileHandle (Chromium desktop HTTPS/localhost)
+  if (fileHandle && typeof fileHandle.createWritable === 'function') {
+    const writable = await fileHandle.createWritable();
+    return {
+      mode: 'fs-access',
+      async write(chunk) {
+        await writable.write(chunk);
+      },
+      async close() {
+        await writable.close();
+      },
+      async abort() {
+        try { await writable.abort(); } catch {}
+      },
+    };
+  }
+
+  // Strategy 2: Service Worker streaming download proxy for large files
+  const swController = navigator.serviceWorker?.controller;
+  if (swController && size >= SW_STREAM_THRESHOLD_BYTES) {
+    try {
+      const streamId = `dl_${crypto.randomUUID().replace(/-/g, '')}`;
+      const channel = new MessageChannel();
+      const port = channel.port1;
+
+      const readyPromise = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('SW stream timeout')), 3000);
+        port.onmessage = (e) => {
+          if (e.data?.type === 'ready') {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+      });
+
+      swController.postMessage({
+        type: 'REGISTER_DOWNLOAD_STREAM',
+        streamId,
+        filename: safeName,
+        size,
+        mime: mime || 'application/octet-stream',
+      }, [channel.port2]);
+
+      await readyPromise;
+
+      let cancelled = false;
+      const pullStarted = new Promise((resolve) => {
+        port.onmessage = (e) => {
+          if (e.data?.type === 'pull-start') resolve();
+          else if (e.data?.type === 'cancelled') cancelled = true;
+        };
+      });
+
+      // Trigger browser native download stream via hidden anchor
+      const a = document.createElement('a');
+      a.href = `/__airbeam_dl/${streamId}`;
+      a.download = safeName;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 1500);
+
+      await Promise.race([
+        pullStarted,
+        new Promise((resolve) => setTimeout(resolve, 1200)),
+      ]);
+
+      return {
+        mode: 'sw-stream',
+        async write(chunk) {
+          if (cancelled) throw new Error('Download canceled by user');
+          const buf = chunk instanceof ArrayBuffer
+            ? chunk
+            : chunk.buffer.slice(chunk.byteOffset, chunk.byteOffset + chunk.byteLength);
+          port.postMessage({ type: 'chunk', chunk: buf }, [buf]);
+        },
+        async close() {
+          port.postMessage({ type: 'end' });
+        },
+        async abort(reason) {
+          try {
+            port.postMessage({ type: 'abort', reason: reason || 'Transfer canceled' });
+          } catch {}
+        },
+      };
+    } catch (err) {
+      console.warn('[AirBeam] SW stream fallback to Blob:', err.message);
+    }
+  }
+
+  // Strategy 3: Blob download fallback
+  const parts = [];
+  return {
+    mode: 'blob',
+    async write(chunk) {
+      parts.push(chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk));
+    },
+    async close() {
+      const blob = new Blob(parts, { type: mime || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeName;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      parts.length = 0;
+    },
+    async abort() {
+      parts.length = 0;
+    },
+  };
+}
+
+function waitForBufferDrain(dc, signal) {
+  if (dc.bufferedAmount <= MAX_BUFFERED_AMOUNT) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      dc.removeEventListener('bufferedamountlow', onLow);
+      dc.removeEventListener('close', onClose);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const onLow = () => { cleanup(); resolve(); };
+    const onClose = () => { cleanup(); reject(new Error('DataChannel closed')); };
+    const onAbort = () => { cleanup(); reject(new Error('Transfer canceled')); };
+    dc.addEventListener('bufferedamountlow', onLow, { once: true });
+    dc.addEventListener('close', onClose, { once: true });
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+class TransferEngine {
+  /**
+   * @param {import('./signaling.js').SignalingClient} signaling
+   * @param {object} callbacks
+   */
+  constructor(signaling, callbacks) {
+    this.signaling = signaling;
+    this.cb = callbacks;
+    /** @type {Map<string, object>} transferId -> session state */
+    this.sessions = new Map();
+    /** @type {Map<string, RTCIceCandidateInit[]>} */
+    this.pendingIce = new Map();
+
+    this.bindSignaling();
+  }
+
+  bindSignaling() {
+    this.signaling.on('transfer-request', (msg) => {
+      this.cb.onIncomingRequest?.(msg);
+    });
+
+    this.signaling.on('transfer-accept', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || session.role !== 'sender') return;
+      session.streamToken = msg.streamToken;
+      this.startSenderTransfer(session);
+    });
+
+    this.signaling.on('transfer-stream-ready', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || session.role !== 'receiver') return;
+      session.streamToken = msg.streamToken;
+      if (session.awaitingFallback) {
+        this.startReceiverHttpFallback(session);
+      }
+    });
+
+    this.signaling.on('transfer-decline', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session) return;
+      this.teardownSession(session);
+      this.cb.onTransferDeclined?.(session, msg.fromName);
+    });
+
+    this.signaling.on('transfer-cancel', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session) return;
+      this.abortSession(session, `${msg.fromName || 'Peer'} canceled the transfer.`, false);
+    });
+
+    this.signaling.on('transfer-error', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session) return;
+      this.abortSession(session, msg.error || 'Transfer failed.', false);
+    });
+
+    this.signaling.on('transport-fallback', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || session.finished || session.canceled) return;
+      if (session.role === 'receiver' && session.transport !== 'http') {
+        this.closePeerConnection(session);
+        session.transport = 'http';
+        this.cb.onTransportChanged?.(session, 'http');
+        if (session.streamToken) {
+          this.startReceiverHttpFallback(session);
+        } else {
+          session.awaitingFallback = true;
+        }
+      }
+    });
+
+    this.signaling.on('rtc-offer', async (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || session.role !== 'receiver' || session.transport === 'http') return;
+      await this.handleRtcOffer(session, msg.sdp, msg.from);
+    });
+
+    this.signaling.on('rtc-answer', async (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || session.role !== 'sender' || !session.pc) return;
+      try {
+        await session.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        await this.flushPendingIce(session);
+      } catch (err) {
+        this.fallbackSenderToHttp(session, 'answer-error');
+      }
+    });
+
+    this.signaling.on('rtc-ice', async (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || !msg.candidate) return;
+      if (session.pc && session.pc.remoteDescription) {
+        try {
+          await session.pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+        } catch {}
+      } else {
+        if (!this.pendingIce.has(session.transferId)) {
+          this.pendingIce.set(session.transferId, []);
+        }
+        this.pendingIce.get(session.transferId).push(msg.candidate);
+      }
+    });
+
+    // Receive coarse progress pings from sender if receiver is only tracking via WS
+    this.signaling.on('transfer-progress', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || session.finished || session.canceled) return;
+      if (session.role === 'receiver' && !session.tracker && msg.total > 0) {
+        const pct = Math.min(100, (msg.bytes / msg.total) * 100);
+        this.cb.onProgress?.(session, {
+          bytes: msg.bytes,
+          total: msg.total,
+          percent: pct,
+          speed: msg.speed || 0,
+          eta: msg.speed > 0 ? Math.max(0, msg.total - msg.bytes) / msg.speed : 0,
+          fileIndex: msg.fileIndex || 0,
+        });
+      }
+    });
+
+    this.signaling.on('transfer-complete', (msg) => {
+      const session = this.sessions.get(msg.transferId);
+      if (!session || session.finished || session.canceled) return;
+      // Sender waits for receiver ack if not already finished
+      if (session.role === 'sender') {
+        this.completeSession(session);
+      }
+    });
+  }
+
+  /**
+   * Initiates a file transfer request to a discovered peer.
+   */
+  sendFiles(peer, fileList) {
+    const files = Array.from(fileList || []).filter((f) => f && typeof f.size === 'number');
+    if (files.length === 0) return null;
+
+    const transferId = `tx_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+    const metas = files.map((f) => ({
+      name: sanitizeFilename(f.name),
+      size: f.size,
+      type: f.type || 'application/octet-stream',
+    }));
+    const totalSize = metas.reduce((sum, m) => sum + m.size, 0);
+
+    const session = {
+      transferId,
+      role: 'sender',
+      peerId: peer.id,
+      peerName: peer.name,
+      files,
+      metas,
+      totalSize,
+      transport: 'webrtc',
+      status: 'pending',
+      pc: null,
+      dc: null,
+      xhr: null,
+      streamToken: null,
+      abortController: new AbortController(),
+      tracker: null,
+      connectTimer: null,
+      finished: false,
+      canceled: false,
+      startedAt: Date.now(),
+    };
+
+    this.sessions.set(transferId, session);
+    this.cb.onSessionStart?.(session);
+
+    const sent = this.signaling.send({
+      type: 'transfer-request',
+      transferId,
+      to: peer.id,
+      files: metas,
+    });
+
+    if (!sent) {
+      this.abortSession(session, 'Not connected to local signaling server.', false);
+      return null;
+    }
+
+    return session;
+  }
+
+  /**
+   * Accepts an incoming transfer offer from another peer.
+   */
+  acceptIncoming(request, { fileHandle = null } = {}) {
+    const metas = Array.isArray(request.files) ? request.files : [];
+    const totalSize = metas.reduce((sum, f) => sum + (Number(f.size) || 0), 0);
+
+    const session = {
+      transferId: request.transferId,
+      role: 'receiver',
+      peerId: request.from,
+      peerName: request.fromName,
+      files: [],
+      metas,
+      totalSize,
+      fileHandle,
+      transport: 'webrtc',
+      status: 'connecting',
+      pc: null,
+      dc: null,
+      sink: null,
+      streamToken: null,
+      awaitingFallback: false,
+      abortController: new AbortController(),
+      tracker: new SpeedTracker(totalSize),
+      bytesReceivedPriorFiles: 0,
+      currentFileIndex: 0,
+      currentFileBytes: 0,
+      finished: false,
+      canceled: false,
+      startedAt: Date.now(),
+    };
+
+    this.sessions.set(request.transferId, session);
+    this.cb.onSessionStart?.(session);
+
+    this.signaling.send({
+      type: 'transfer-accept',
+      transferId: request.transferId,
+      to: request.from,
+      preferredTransport: 'webrtc',
+    });
+
+    return session;
+  }
+
+  declineIncoming(request) {
+    this.signaling.send({
+      type: 'transfer-decline',
+      transferId: request.transferId,
+      to: request.from,
+    });
+  }
+
+  cancelTransfer(transferId) {
+    const session = this.sessions.get(transferId);
+    if (!session) return;
+    this.abortSession(session, 'Transfer canceled.', true);
+  }
+
+  async flushPendingIce(session) {
+    const list = this.pendingIce.get(session.transferId);
+    if (!list || !session.pc) return;
+    this.pendingIce.delete(session.transferId);
+    for (const candidate of list) {
+      try {
+        await session.pc.addIceCandidate(new RTCIceCandidate(candidate));
+      } catch {}
+    }
+  }
+
+  async startSenderTransfer(session) {
+    if (session.canceled || session.finished) return;
+    session.status = 'connecting';
+    this.cb.onStateChange?.(session);
+
+    if (typeof RTCPeerConnection === 'undefined') {
+      this.fallbackSenderToHttp(session, 'no-webrtc');
+      return;
+    }
+
+    try {
+      // Strictly local-LAN ICE config: ZERO external STUN/TURN servers
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      session.pc = pc;
+
+      const dc = pc.createDataChannel('airbeam', { ordered: true });
+      dc.binaryType = 'arraybuffer';
+      dc.bufferedAmountLowThreshold = BUFFERED_LOW_THRESHOLD;
+      session.dc = dc;
+
+      session.connectTimer = setTimeout(() => {
+        if (session.dc?.readyState !== 'open' && !session.canceled && !session.finished) {
+          this.fallbackSenderToHttp(session, 'webrtc-timeout');
+        }
+      }, WEBRTC_CONNECT_TIMEOUT_MS);
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && !session.canceled && session.transport === 'webrtc') {
+          this.signaling.send({
+            type: 'rtc-ice',
+            transferId: session.transferId,
+            to: session.peerId,
+            candidate: e.candidate.toJSON(),
+          });
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'failed' && !session.canceled && !session.finished && session.transport === 'webrtc') {
+          this.fallbackSenderToHttp(session, 'ice-failed');
+        }
+      };
+
+      dc.onopen = () => {
+        if (session.transport !== 'webrtc' || session.canceled || session.finished) return;
+        clearTimeout(session.connectTimer);
+        session.status = 'transferring';
+        this.cb.onStateChange?.(session);
+        this.pumpSenderDataChannel(session);
+      };
+
+      dc.onerror = () => {
+        if (session.transport === 'webrtc' && !session.canceled && !session.finished && session.tracker === null) {
+          this.fallbackSenderToHttp(session, 'dc-error');
+        }
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      this.signaling.send({
+        type: 'rtc-offer',
+        transferId: session.transferId,
+        to: session.peerId,
+        sdp: pc.localDescription.toJSON(),
+      });
+    } catch {
+      this.fallbackSenderToHttp(session, 'webrtc-init-error');
+    }
+  }
+
+  async handleRtcOffer(session, sdp, fromId) {
+    try {
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      session.pc = pc;
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && !session.canceled && session.transport === 'webrtc') {
+          this.signaling.send({
+            type: 'rtc-ice',
+            transferId: session.transferId,
+            to: fromId,
+            candidate: e.candidate.toJSON(),
+          });
+        }
+      };
+
+      pc.ondatachannel = (event) => {
+        if (session.transport !== 'webrtc' || session.canceled) return;
+        const dc = event.channel;
+        dc.binaryType = 'arraybuffer';
+        session.dc = dc;
+        session.status = 'transferring';
+        this.cb.onStateChange?.(session);
+        this.attachReceiverDataChannel(session, dc);
+      };
+
+      await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+      await this.flushPendingIce(session);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      this.signaling.send({
+        type: 'rtc-answer',
+        transferId: session.transferId,
+        to: fromId,
+        sdp: pc.localDescription.toJSON(),
+      });
+    } catch {
+      // Wait for sender fallback trigger
+    }
+  }
+
+  async pumpSenderDataChannel(session) {
+    const dc = session.dc;
+    const signal = session.abortController.signal;
+    session.tracker = new SpeedTracker(session.totalSize);
+    let sentTotal = 0;
+
+    try {
+      for (let i = 0; i < session.files.length; i++) {
+        if (signal.aborted) throw new Error('Transfer canceled');
+        const file = session.files[i];
+        const meta = session.metas[i];
+
+        dc.send(JSON.stringify({
+          kind: 'file-start',
+          index: i,
+          name: meta.name,
+          size: meta.size,
+          mime: meta.type,
+        }));
+
+        let offset = 0;
+        while (offset < file.size) {
+          if (signal.aborted) throw new Error('Transfer canceled');
+          if (dc.readyState !== 'open') throw new Error('Connection dropped');
+
+          await waitForBufferDrain(dc, signal);
+          const slice = file.slice(offset, offset + CHUNK_SIZE);
+          const buf = await slice.arrayBuffer();
+          dc.send(buf);
+          offset += buf.byteLength;
+          sentTotal += buf.byteLength;
+
+          const stats = session.tracker.update(sentTotal, offset >= file.size);
+          if (stats) {
+            this.cb.onProgress?.(session, { ...stats, fileIndex: i, fileName: meta.name });
+          }
+        }
+
+        dc.send(JSON.stringify({ kind: 'file-end', index: i }));
+        const endStats = session.tracker.update(sentTotal, true);
+        if (endStats) {
+          this.cb.onProgress?.(session, { ...endStats, fileIndex: i, fileName: meta.name });
+        }
+      }
+
+      dc.send(JSON.stringify({ kind: 'batch-done' }));
+      this.signaling.send({
+        type: 'transfer-complete',
+        transferId: session.transferId,
+        to: session.peerId,
+      });
+      this.completeSession(session);
+    } catch (err) {
+      if (!session.canceled && !session.finished) {
+        this.abortSession(session, err?.message || 'Send failed.', true);
+      }
+    }
+  }
+
+  attachReceiverDataChannel(session, dc) {
+    let writeChain = Promise.resolve();
+    let totalFilesExpected = session.metas.length;
+
+    const enqueue = (fn) => {
+      writeChain = writeChain.then(fn).catch((err) => {
+        if (!session.canceled && !session.finished) {
+          this.abortSession(session, err?.message || 'Save failed.', true);
+        }
+      });
+    };
+
+    dc.onmessage = (event) => {
+      if (session.canceled || session.finished) return;
+      const data = event.data;
+
+      if (typeof data === 'string') {
+        let ctrl;
+        try { ctrl = JSON.parse(data); } catch { return; }
+
+        if (ctrl.kind === 'file-start') {
+          enqueue(async () => {
+            session.currentFileIndex = ctrl.index || 0;
+            session.currentFileBytes = 0;
+            session.currentFileName = ctrl.name;
+            const handle = totalFilesExpected === 1 ? session.fileHandle : null;
+            session.sink = await createFileSink({
+              name: ctrl.name,
+              size: ctrl.size,
+              mime: ctrl.mime,
+              fileHandle: handle,
+            });
+          });
+        } else if (ctrl.kind === 'file-end') {
+          enqueue(async () => {
+            if (session.sink) {
+              await session.sink.close();
+              session.sink = null;
+            }
+            const meta = session.metas[ctrl.index];
+            session.bytesReceivedPriorFiles += Number(meta?.size || session.currentFileBytes);
+            session.currentFileBytes = 0;
+          });
+        } else if (ctrl.kind === 'batch-done') {
+          enqueue(async () => {
+            const finalStats = session.tracker.update(session.totalSize, true);
+            if (finalStats) {
+              this.cb.onProgress?.(session, { ...finalStats, fileIndex: totalFilesExpected - 1 });
+            }
+            this.signaling.send({
+              type: 'transfer-complete',
+              transferId: session.transferId,
+              to: session.peerId,
+            });
+            this.completeSession(session);
+          });
+        } else if (ctrl.kind === 'abort') {
+          this.abortSession(session, ctrl.reason || 'Sender canceled.', false);
+        }
+      } else {
+        const buf = data instanceof ArrayBuffer ? data : null;
+        if (!buf) return;
+        enqueue(async () => {
+          if (!session.sink) return;
+          await session.sink.write(buf);
+          session.currentFileBytes += buf.byteLength;
+          const totalSoFar = session.bytesReceivedPriorFiles + session.currentFileBytes;
+          const stats = session.tracker.update(totalSoFar, false);
+          if (stats) {
+            this.cb.onProgress?.(session, {
+              ...stats,
+              fileIndex: session.currentFileIndex,
+              fileName: session.currentFileName || session.metas[session.currentFileIndex]?.name,
+            });
+          }
+        });
+      }
+    };
+
+    dc.onclose = () => {
+      if (!session.finished && !session.canceled && session.transport === 'webrtc') {
+        // Give pending async writes a beat to finalize batch-done
+        setTimeout(() => {
+          if (!session.finished && !session.canceled && session.transport === 'webrtc') {
+            this.abortSession(session, 'Connection closed before transfer finished.', false);
+          }
+        }, 400);
+      }
+    };
+  }
+
+  /* ============== Direct LAN HTTP Chunked Stream Fallback ============== */
+  fallbackSenderToHttp(session, reason) {
+    if (session.transport === 'http' || session.canceled || session.finished) return;
+    clearTimeout(session.connectTimer);
+    this.closePeerConnection(session);
+    session.transport = 'http';
+    this.cb.onTransportChanged?.(session, 'http');
+
+    this.signaling.send({
+      type: 'transport-fallback',
+      transferId: session.transferId,
+      reason,
+    });
+
+    if (!session.streamToken) {
+      this.abortSession(session, 'Local stream token unavailable.', true);
+      return;
+    }
+
+    this.pumpSenderHttp(session);
+  }
+
+  async pumpSenderHttp(session) {
+    session.status = 'transferring';
+    this.cb.onStateChange?.(session);
+    session.tracker = new SpeedTracker(session.totalSize);
+    let sentPrior = 0;
+
+    try {
+      for (let i = 0; i < session.files.length; i++) {
+        if (session.canceled) throw new Error('Transfer canceled');
+        const file = session.files[i];
+        const meta = session.metas[i];
+        const url = `/api/stream/${encodeURIComponent(session.transferId)}/${i}?token=${encodeURIComponent(session.streamToken)}`;
+
+        await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          session.xhr = xhr;
+          xhr.open('POST', url, true);
+          xhr.setRequestHeader('Content-Type', meta.type || 'application/octet-stream');
+
+          xhr.upload.onprogress = (ev) => {
+            if (!ev.lengthComputable || session.canceled) return;
+            const stats = session.tracker.update(sentPrior + ev.loaded, ev.loaded >= ev.total);
+            if (stats) {
+              this.cb.onProgress?.(session, { ...stats, fileIndex: i, fileName: meta.name });
+            }
+          };
+
+          xhr.onload = () => {
+            session.xhr = null;
+            if (xhr.status >= 200 && xhr.status < 300) resolve();
+            else reject(new Error(`LAN stream failed (HTTP ${xhr.status})`));
+          };
+          xhr.onerror = () => {
+            session.xhr = null;
+            reject(new Error('Wi-Fi connection dropped during upload.'));
+          };
+          xhr.onabort = () => {
+            session.xhr = null;
+            reject(new Error('Transfer canceled'));
+          };
+
+          xhr.send(file);
+        });
+
+        sentPrior += file.size;
+        const endStats = session.tracker.update(sentPrior, true);
+        if (endStats) {
+          this.cb.onProgress?.(session, { ...endStats, fileIndex: i, fileName: meta.name });
+        }
+      }
+
+      this.signaling.send({
+        type: 'transfer-complete',
+        transferId: session.transferId,
+        to: session.peerId,
+      });
+      this.completeSession(session);
+    } catch (err) {
+      if (!session.canceled && !session.finished) {
+        this.abortSession(session, err?.message || 'LAN stream failed.', true);
+      }
+    }
+  }
+
+  async startReceiverHttpFallback(session) {
+    if (session.canceled || session.finished) return;
+    session.status = 'transferring';
+    this.cb.onStateChange?.(session);
+    session.tracker = new SpeedTracker(session.totalSize);
+    let receivedPrior = 0;
+
+    try {
+      for (let i = 0; i < session.metas.length; i++) {
+        if (session.canceled) throw new Error('Transfer canceled');
+        const meta = session.metas[i];
+        const url = `/api/stream/${encodeURIComponent(session.transferId)}/${i}?token=${encodeURIComponent(session.streamToken)}`;
+
+        const resp = await fetch(url, { signal: session.abortController.signal });
+        if (!resp.ok) throw new Error(`LAN stream failed (HTTP ${resp.status})`);
+
+        const handle = session.metas.length === 1 ? session.fileHandle : null;
+        const sink = await createFileSink({
+          name: meta.name,
+          size: meta.size,
+          mime: meta.type,
+          fileHandle: handle,
+        });
+        session.sink = sink;
+
+        let fileBytes = 0;
+        if (resp.body && typeof resp.body.getReader === 'function') {
+          const reader = resp.body.getReader();
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (session.canceled) throw new Error('Transfer canceled');
+            await sink.write(value);
+            fileBytes += value.byteLength;
+            const stats = session.tracker.update(receivedPrior + fileBytes, false);
+            if (stats) {
+              this.cb.onProgress?.(session, { ...stats, fileIndex: i, fileName: meta.name });
+            }
+          }
+        } else {
+          const buf = await resp.arrayBuffer();
+          await sink.write(buf);
+          fileBytes += buf.byteLength;
+        }
+
+        await sink.close();
+        session.sink = null;
+        receivedPrior += fileBytes;
+        const endStats = session.tracker.update(receivedPrior, true);
+        if (endStats) {
+          this.cb.onProgress?.(session, { ...endStats, fileIndex: i, fileName: meta.name });
+        }
+      }
+
+      this.signaling.send({
+        type: 'transfer-complete',
+        transferId: session.transferId,
+        to: session.peerId,
+      });
+      this.completeSession(session);
+    } catch (err) {
+      if (session.sink) {
+        await session.sink.abort(err?.message);
+        session.sink = null;
+      }
+      if (!session.canceled && !session.finished) {
+        this.abortSession(session, err?.message || 'LAN download failed.', true);
+      }
+    }
+  }
+
+  closePeerConnection(session) {
+    try { session.dc?.close(); } catch {}
+    try { session.pc?.close(); } catch {}
+    session.dc = null;
+    session.pc = null;
+  }
+
+  teardownSession(session) {
+    clearTimeout(session.connectTimer);
+    this.closePeerConnection(session);
+    if (session.xhr) {
+      try { session.xhr.abort(); } catch {}
+      session.xhr = null;
+    }
+    this.pendingIce.delete(session.transferId);
+    this.sessions.delete(session.transferId);
+  }
+
+  completeSession(session) {
+    if (session.finished || session.canceled) return;
+    session.finished = true;
+    session.status = 'completed';
+    const elapsedSec = Math.max(0.05, (Date.now() - session.startedAt) / 1000);
+    const avgSpeed = session.totalSize / elapsedSec;
+    this.teardownSession(session);
+    this.cb.onComplete?.(session, { avgSpeed, elapsedSec });
+  }
+
+  abortSession(session, reason, notifyPeer) {
+    if (session.finished || session.canceled) return;
+    session.canceled = true;
+    session.status = 'error';
+    try { session.abortController.abort(); } catch {}
+    if (session.sink) {
+      session.sink.abort(reason).catch(() => {});
+      session.sink = null;
+    }
+    if (notifyPeer) {
+      if (session.dc?.readyState === 'open') {
+        try { session.dc.send(JSON.stringify({ kind: 'abort', reason })); } catch {}
+      }
+      this.signaling.send({
+        type: 'transfer-cancel',
+        transferId: session.transferId,
+        to: session.peerId,
+      });
+      if (session.streamToken) {
+        fetch(`/api/stream/${encodeURIComponent(session.transferId)}?token=${encodeURIComponent(session.streamToken)}`, {
+          method: 'DELETE',
+        }).catch(() => {});
+      }
+    }
+    this.teardownSession(session);
+    this.cb.onError?.(session, reason);
+  }
+
+  abortAllForDisconnect() {
+    for (const session of [...this.sessions.values()]) {
+      if (!session.finished && !session.canceled) {
+        this.abortSession(session, 'Local Wi-Fi signaling disconnected.', false);
+      }
+    }
+  }
+}
+
+
+/* === directPair.js === */
+/* Serverless Direct P2P WebRTC pairing (zero cloud, zero signaling server).
+ * Works on static HTTPS hosts (like GitHub Pages on iPhone Safari) and single-file airbeam.html!
+ * Exchanges compressed SDP offer/answer codes directly between two devices on the same Wi-Fi.
+ */
+
+const DIRECT_CHUNK_SIZE = 64 * 1024;
+const MAX_BUFFERED = 4 * 1024 * 1024;
+const LOW_THRESHOLD = 512 * 1024;
+
+function encodeSignal(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'AB1:' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeSignal(code) {
+  const cleaned = String(code || '').trim().replace(/^AB1:/, '').replace(/-/g, '+').replace(/_/g, '/');
+  const padded = cleaned + '='.repeat((4 - (cleaned.length % 4)) % 4);
+  const bin = atob(padded);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function waitForIceComplete(pc, timeoutMs = 4500) {
+  if (pc.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      pc.removeEventListener('icegatheringstatechange', onChange);
+      resolve();
+    }, timeoutMs);
+    const onChange = () => {
+      if (pc.iceGatheringState === 'complete') {
+        clearTimeout(timer);
+        pc.removeEventListener('icegatheringstatechange', onChange);
+        resolve();
+      }
+    };
+    pc.addEventListener('icegatheringstatechange', onChange);
+  });
+}
+
+function waitForDirectDrain(dc) {
+  if (dc.bufferedAmount <= MAX_BUFFERED) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const onLow = () => { dc.removeEventListener('close', onClose); resolve(); };
+    const onClose = () => { dc.removeEventListener('bufferedamountlow', onLow); reject(new Error('Channel closed')); };
+    dc.addEventListener('bufferedamountlow', onLow, { once: true });
+    dc.addEventListener('close', onClose, { once: true });
+  });
+}
+
+class DirectPeerSession {
+  constructor(callbacks) {
+    this.cb = callbacks;
+    this.pc = null;
+    this.dc = null;
+    this.peer = null;
+    this.receiving = null;
+    this.sendingFiles = null;
+  }
+
+  get isConnected() {
+    return this.dc?.readyState === 'open';
+  }
+
+  close() {
+    try { this.dc?.close(); } catch {}
+    try { this.pc?.close(); } catch {}
+    this.dc = null;
+    this.pc = null;
+    this.receiving = null;
+    if (this.peer) {
+      const id = this.peer.id;
+      this.peer = null;
+      this.cb.onDisconnected?.(id);
+    }
+  }
+
+  async createOffer(selfInfo) {
+    this.close();
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    this.pc = pc;
+    const dc = pc.createDataChannel('airbeam-direct', { ordered: true });
+    dc.binaryType = 'arraybuffer';
+    dc.bufferedAmountLowThreshold = LOW_THRESHOLD;
+    this.attachChannel(dc, selfInfo);
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await waitForIceComplete(pc);
+
+    return encodeSignal({
+      k: 'offer',
+      sdp: pc.localDescription.sdp,
+      t: pc.localDescription.type,
+      p: {
+        id: selfInfo.id || 'direct_host',
+        name: selfInfo.name,
+        color: selfInfo.color,
+        deviceType: selfInfo.deviceType,
+      },
+    });
+  }
+
+  async acceptOfferAndCreateAnswer(offerCode, selfInfo) {
+    const parsed = decodeSignal(offerCode);
+    if (!parsed || parsed.k !== 'offer' || !parsed.sdp) {
+      throw new Error('Invalid pairing code. Copy the full code starting with AB1:');
+    }
+    this.close();
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    this.pc = pc;
+    this.peer = {
+      id: `direct_${parsed.p?.id || 'peer'}`,
+      name: parsed.p?.name || 'Direct Peer',
+      color: parsed.p?.color || '#8B5CF6',
+      deviceType: parsed.p?.deviceType || 'phone',
+      label: 'Direct P2P',
+      isDirect: true,
+    };
+
+    pc.ondatachannel = (ev) => {
+      ev.channel.binaryType = 'arraybuffer';
+      ev.channel.bufferedAmountLowThreshold = LOW_THRESHOLD;
+      this.attachChannel(ev.channel, selfInfo);
+    };
+
+    await pc.setRemoteDescription(new RTCSessionDescription({ type: parsed.t || 'offer', sdp: parsed.sdp }));
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await waitForIceComplete(pc);
+
+    return encodeSignal({
+      k: 'answer',
+      sdp: pc.localDescription.sdp,
+      t: pc.localDescription.type,
+      p: {
+        id: selfInfo.id || 'direct_guest',
+        name: selfInfo.name,
+        color: selfInfo.color,
+        deviceType: selfInfo.deviceType,
+      },
+    });
+  }
+
+  async applyAnswer(answerCode) {
+    if (!this.pc) throw new Error('Create a pairing code first.');
+    const parsed = decodeSignal(answerCode);
+    if (!parsed || parsed.k !== 'answer' || !parsed.sdp) {
+      throw new Error('Invalid reply code. Copy the full code starting with AB1:');
+    }
+    this.peer = {
+      id: `direct_${parsed.p?.id || 'peer'}`,
+      name: parsed.p?.name || 'Direct Peer',
+      color: parsed.p?.color || '#8B5CF6',
+      deviceType: parsed.p?.deviceType || 'phone',
+      label: 'Direct P2P',
+      isDirect: true,
+    };
+    await this.pc.setRemoteDescription(new RTCSessionDescription({ type: parsed.t || 'answer', sdp: parsed.sdp }));
+  }
+
+  attachChannel(dc, selfInfo) {
+    this.dc = dc;
+
+    dc.onopen = () => {
+      dc.send(JSON.stringify({
+        kind: 'hello',
+        peer: {
+          id: selfInfo.id || 'direct_peer',
+          name: selfInfo.name,
+          color: selfInfo.color,
+          deviceType: selfInfo.deviceType,
+        },
+      }));
+      if (this.peer) this.cb.onConnected?.(this.peer);
+    };
+
+    dc.onmessage = (event) => {
+      if (typeof event.data === 'string') {
+        let msg;
+        try { msg = JSON.parse(event.data); } catch { return; }
+        this.handleControl(msg);
+      } else if (event.data instanceof ArrayBuffer && this.receiving) {
+        const rx = this.receiving;
+        rx.chunks.push(event.data);
+        rx.bytes += event.data.byteLength;
+        const pct = rx.total > 0 ? Math.min(100, (rx.bytes / rx.total) * 100) : 100;
+        const elapsed = Math.max(0.05, (performance.now() - rx.startedAt) / 1000);
+        const speed = rx.bytes / elapsed;
+        this.cb.onProgress?.(this.peer, {
+          direction: 'receive',
+          fileName: rx.name,
+          bytes: rx.bytes,
+          total: rx.total,
+          percent: pct,
+          speed,
+          eta: speed > 0 ? Math.max(0, rx.total - rx.bytes) / speed : 0,
+        });
+      }
+    };
+
+    dc.onclose = () => {
+      if (this.peer) {
+        const id = this.peer.id;
+        this.peer = null;
+        this.cb.onDisconnected?.(id);
+      }
+    };
+  }
+
+  handleControl(msg) {
+    if (msg.kind === 'hello' && msg.peer) {
+      this.peer = {
+        id: `direct_${msg.peer.id || 'peer'}`,
+        name: msg.peer.name || 'Direct Peer',
+        color: msg.peer.color || '#06B6D4',
+        deviceType: msg.peer.deviceType || 'phone',
+        label: 'Direct P2P',
+        isDirect: true,
+      };
+      this.cb.onConnected?.(this.peer);
+    } else if (msg.kind === 'text-share') {
+      this.cb.onText?.({
+        id: msg.id,
+        from: this.peer?.id || 'direct',
+        fromName: this.peer?.name || 'Direct Peer',
+        fromDeviceType: this.peer?.deviceType || 'phone',
+        fromColor: this.peer?.color || '#06B6D4',
+        text: msg.text,
+        sentAt: Date.now(),
+      });
+    } else if (msg.kind === 'file-start') {
+      this.receiving = {
+        name: sanitizeFilename(msg.name),
+        total: Number(msg.size) || 0,
+        mime: msg.mime || 'application/octet-stream',
+        chunks: [],
+        bytes: 0,
+        startedAt: performance.now(),
+      };
+      this.cb.onReceiveStart?.(this.peer, this.receiving);
+    } else if (msg.kind === 'file-end' && this.receiving) {
+      const rx = this.receiving;
+      this.receiving = null;
+      const blob = new Blob(rx.chunks, { type: rx.mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = rx.name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      const elapsed = Math.max(0.05, (performance.now() - rx.startedAt) / 1000);
+      this.cb.onComplete?.(this.peer, {
+        direction: 'receive',
+        title: rx.name,
+        size: rx.bytes,
+        avgSpeed: rx.bytes / elapsed,
+      });
+    }
+  }
+
+  sendText(text) {
+    if (!this.isConnected) return false;
+    this.dc.send(JSON.stringify({ kind: 'text-share', id: `txt_${Date.now()}`, text }));
+    return true;
+  }
+
+  async sendFiles(fileList) {
+    if (!this.isConnected) throw new Error('Direct peer is not connected.');
+    const files = Array.from(fileList || []).filter(Boolean);
+    for (const file of files) {
+      const name = sanitizeFilename(file.name);
+      const startedAt = performance.now();
+      this.dc.send(JSON.stringify({
+        kind: 'file-start',
+        name,
+        size: file.size,
+        mime: file.type || 'application/octet-stream',
+      }));
+      this.cb.onSendStart?.(this.peer, { name, total: file.size });
+
+      let offset = 0;
+      while (offset < file.size) {
+        await waitForDirectDrain(this.dc);
+        const buf = await file.slice(offset, offset + DIRECT_CHUNK_SIZE).arrayBuffer();
+        this.dc.send(buf);
+        offset += buf.byteLength;
+        const elapsed = Math.max(0.05, (performance.now() - startedAt) / 1000);
+        const speed = offset / elapsed;
+        this.cb.onProgress?.(this.peer, {
+          direction: 'send',
+          fileName: name,
+          bytes: offset,
+          total: file.size,
+          percent: file.size > 0 ? Math.min(100, (offset / file.size) * 100) : 100,
+          speed,
+          eta: speed > 0 ? Math.max(0, file.size - offset) / speed : 0,
+        });
+      }
+
+      this.dc.send(JSON.stringify({ kind: 'file-end' }));
+      const elapsed = Math.max(0.05, (performance.now() - startedAt) / 1000);
+      this.cb.onComplete?.(this.peer, {
+        direction: 'send',
+        title: name,
+        size: file.size,
+        avgSpeed: file.size / elapsed,
+      });
+    }
+  }
+}
+
+
+/* === radar.js === */
+
+
+const RING_CIRCUMFERENCE = 245; // 2 * pi * 39
+
+class RadarView {
+  constructor({ stageEl, peersLayerEl, selfNodeEl, beamPathsEl, emptyEl, onPeerClick, onPeerTextClick, onPeerFileDrop }) {
+    this.stageEl = stageEl;
+    this.peersLayerEl = peersLayerEl;
+    this.selfNodeEl = selfNodeEl;
+    this.beamPathsEl = beamPathsEl;
+    this.emptyEl = emptyEl;
+    this.onPeerClick = onPeerClick;
+    this.onPeerTextClick = onPeerTextClick;
+    this.onPeerFileDrop = onPeerFileDrop;
+
+    /** @type {Map<string, object>} peerId -> { data, el, x, y, status } */
+    this.peers = new Map();
+    /** @type {Map<string, object>} peerId -> { direction: 'send'|'receive', active: true } */
+    this.activeBeams = new Map();
+
+    window.addEventListener('resize', () => {
+      this.layout();
+      this.renderBeams();
+    });
+  }
+
+  setPeers(peerList) {
+    const incomingIds = new Set(peerList.map((p) => p.id));
+    for (const [id] of [...this.peers]) {
+      if (!incomingIds.has(id)) this.removePeer(id);
+    }
+    for (const peer of peerList) {
+      if (this.peers.has(peer.id)) this.updatePeer(peer);
+      else this.addPeer(peer);
+    }
+    this.layout();
+    this.updateEmptyState();
+  }
+
+  addPeer(peer) {
+    if (this.peers.has(peer.id)) {
+      this.updatePeer(peer);
+      return;
+    }
+
+    const node = document.createElement('div');
+    node.className = 'peer-node';
+    node.dataset.peerId = peer.id;
+    node.style.setProperty('--peer-color', peer.color || '#06B6D4');
+    node.style.setProperty('--float-delay', `${-((Math.random() * 4).toFixed(2))}s`);
+
+    node.innerHTML = `
+      <div class="peer-node-float">
+        <div class="peer-avatar-wrap" style="position:relative;">
+          <button class="peer-avatar-btn" type="button" aria-label="Send files to ${escapeHtml(peer.name)}">
+            <svg class="peer-progress-ring" viewBox="0 0 84 84" aria-hidden="true">
+              <circle class="peer-progress-track" cx="42" cy="42" r="39"></circle>
+              <circle class="peer-progress-fill" cx="42" cy="42" r="39"></circle>
+            </svg>
+            <span class="peer-device-icon-slot">${deviceIcon(peer.deviceType)}</span>
+          </button>
+          <button class="peer-status-badge peer-status-badge--text" type="button" title="Send text snippet to ${escapeHtml(peer.name)}" aria-label="Send text snippet to ${escapeHtml(peer.name)}">
+            ${icons.text()}
+          </button>
+        </div>
+        <div class="peer-caption">
+          <div class="peer-name">${escapeHtml(peer.name)}</div>
+          <div class="peer-sub">${escapeHtml(peer.label || peer.deviceType)}</div>
+          <div class="peer-pct-pill hidden">0%</div>
+        </div>
+      </div>
+    `;
+
+    // Wrap svg icon with expected class
+    const iconSlot = node.querySelector('.peer-device-icon-slot svg');
+    if (iconSlot) iconSlot.classList.add('peer-device-icon');
+
+    const avatarBtn = node.querySelector('.peer-avatar-btn');
+    const textBtn = node.querySelector('.peer-status-badge--text');
+
+    avatarBtn.addEventListener('click', () => this.onPeerClick?.(this.peers.get(peer.id)?.data));
+    textBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.onPeerTextClick?.(this.peers.get(peer.id)?.data);
+    });
+
+    // Direct drag-and-drop onto peer node
+    let dragCounter = 0;
+    node.addEventListener('dragenter', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dragCounter += 1;
+      node.classList.add('is-drop-target');
+    });
+    node.addEventListener('dragover', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+    node.addEventListener('dragleave', (e) => {
+      e.stopPropagation();
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) node.classList.remove('is-drop-target');
+    });
+    node.addEventListener('drop', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dragCounter = 0;
+      node.classList.remove('is-drop-target');
+      const data = this.peers.get(peer.id)?.data;
+      if (data && e.dataTransfer?.files?.length) {
+        this.onPeerFileDrop?.(data, e.dataTransfer.files);
+      }
+    });
+
+    this.peersLayerEl.appendChild(node);
+    this.peers.set(peer.id, { data: peer, el: node, x: 0, y: 0, resetTimer: null });
+    this.layout();
+    this.updateEmptyState();
+  }
+
+  updatePeer(peer) {
+    const entry = this.peers.get(peer.id);
+    if (!entry) return;
+    entry.data = peer;
+    entry.el.style.setProperty('--peer-color', peer.color || '#06B6D4');
+    const nameEl = entry.el.querySelector('.peer-name');
+    const subEl = entry.el.querySelector('.peer-sub');
+    const iconSlot = entry.el.querySelector('.peer-device-icon-slot');
+    if (nameEl) nameEl.textContent = peer.name;
+    if (subEl) subEl.textContent = peer.label || peer.deviceType;
+    if (iconSlot) {
+      iconSlot.innerHTML = deviceIcon(peer.deviceType);
+      const svg = iconSlot.querySelector('svg');
+      if (svg) svg.classList.add('peer-device-icon');
+    }
+  }
+
+  removePeer(peerId) {
+    const entry = this.peers.get(peerId);
+    if (!entry) return;
+    clearTimeout(entry.resetTimer);
+    this.peers.delete(peerId);
+    this.activeBeams.delete(peerId);
+    entry.el.classList.add('is-leaving');
+    setTimeout(() => entry.el.remove(), 360);
+    this.layout();
+    this.renderBeams();
+    this.updateEmptyState();
+  }
+
+  updateEmptyState() {
+    if (this.peers.size > 0) this.emptyEl.classList.add('hidden-soft');
+    else this.emptyEl.classList.remove('hidden-soft');
+  }
+
+  layout() {
+    const rect = this.stageEl.getBoundingClientRect();
+    const w = rect.width || window.innerWidth;
+    const h = rect.height || window.innerHeight * 0.7;
+    const isNarrow = w < 680;
+    const list = [...this.peers.values()];
+    const count = list.length;
+    if (count === 0) return;
+
+    const maxRx = Math.max(118, w * (isNarrow ? 0.36 : 0.34));
+    const maxRy = Math.max(112, h * (isNarrow ? 0.31 : 0.32));
+    const innerRx = Math.min(maxRx, isNarrow ? 132 : 195);
+    const innerRy = Math.min(maxRy, isNarrow ? 128 : 165);
+    const outerRx = Math.min(maxRx * 1.28, w * 0.43);
+    const outerRy = Math.min(maxRy * 1.22, h * 0.38);
+
+    const innerCap = isNarrow ? 5 : 6;
+
+    list.forEach((entry, idx) => {
+      let x = 0;
+      let y = 0;
+
+      if (count === 1) {
+        // Place cleanly upper-right or above on mobile for classic AirDrop composition
+        const angle = isNarrow ? -Math.PI / 2 : -Math.PI / 4;
+        x = Math.cos(angle) * innerRx;
+        y = Math.sin(angle) * innerRy - (isNarrow ? 34 : 10);
+      } else if (count === 2) {
+        const angles = isNarrow ? [-Math.PI / 2, Math.PI / 2 - 0.1] : [-Math.PI * 0.78, -Math.PI * 0.22];
+        const a = angles[idx];
+        x = Math.cos(a) * innerRx;
+        y = Math.sin(a) * innerRy - (isNarrow ? 10 : 8);
+      } else {
+        const inInner = idx < innerCap;
+        const ringCount = inInner ? Math.min(count, innerCap) : count - innerCap;
+        const ringIdx = inInner ? idx : idx - innerCap;
+        const rx = inInner ? innerRx : outerRx;
+        const ry = inInner ? innerRy : outerRy;
+        const startAngle = inInner ? -Math.PI / 2 : -Math.PI / 2 + Math.PI / ringCount;
+        const angle = startAngle + (ringIdx * 2 * Math.PI) / ringCount;
+        x = Math.cos(angle) * rx;
+        y = Math.sin(angle) * ry;
+      }
+
+      entry.x = Math.round(x);
+      entry.y = Math.round(y);
+      entry.el.style.setProperty('--px', `${entry.x}px`);
+      entry.el.style.setProperty('--py', `${entry.y}px`);
+    });
+
+    // Keep SVG beam endpoints aligned during spring transitions
+    setTimeout(() => this.renderBeams(), 220);
+    setTimeout(() => this.renderBeams(), 580);
+  }
+
+  setPeerTransferState(peerId, state, { percent = 0, direction = 'send' } = {}) {
+    const entry = this.peers.get(peerId);
+    if (!entry) return;
+    clearTimeout(entry.resetTimer);
+
+    const node = entry.el;
+    const fill = node.querySelector('.peer-progress-fill');
+    const pctEl = node.querySelector('.peer-pct-pill');
+    const badge = node.querySelector('.peer-status-badge');
+
+    node.classList.remove('is-pending', 'is-transferring', 'is-completed', 'is-error');
+
+    if (state === 'pending') {
+      node.classList.add('is-pending');
+      pctEl.classList.remove('hidden');
+      pctEl.textContent = 'Waiting…';
+      pctEl.style.color = 'var(--amber)';
+      this.activeBeams.delete(peerId);
+    } else if (state === 'transferring') {
+      node.classList.add('is-transferring');
+      const clamped = Math.max(0, Math.min(100, percent));
+      const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+      fill.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+      fill.style.strokeDashoffset = String(offset);
+      pctEl.classList.remove('hidden');
+      pctEl.textContent = `${Math.round(clamped)}%`;
+      pctEl.style.color = 'var(--cyan-soft)';
+      this.activeBeams.set(peerId, { direction });
+    } else if (state === 'completed') {
+      node.classList.add('is-completed');
+      fill.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+      fill.style.strokeDashoffset = '0';
+      pctEl.classList.remove('hidden');
+      pctEl.textContent = 'Done';
+      pctEl.style.color = 'var(--emerald)';
+      if (badge) {
+        badge.classList.add('peer-status-badge--done');
+        badge.innerHTML = icons.check();
+      }
+      this.activeBeams.delete(peerId);
+
+      entry.resetTimer = setTimeout(() => {
+        this.setPeerTransferState(peerId, 'idle');
+      }, 3200);
+    } else if (state === 'error') {
+      node.classList.add('is-error');
+      pctEl.classList.remove('hidden');
+      pctEl.textContent = 'Stopped';
+      pctEl.style.color = 'var(--rose)';
+      this.activeBeams.delete(peerId);
+
+      entry.resetTimer = setTimeout(() => {
+        this.setPeerTransferState(peerId, 'idle');
+      }, 2800);
+    } else {
+      fill.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      pctEl.classList.add('hidden');
+      pctEl.style.color = '';
+      if (badge) {
+        badge.classList.remove('peer-status-badge--done');
+        badge.innerHTML = icons.text();
+      }
+      this.activeBeams.delete(peerId);
+    }
+
+    this.renderBeams();
+  }
+
+  renderBeams() {
+    this.beamPathsEl.innerHTML = '';
+    if (this.activeBeams.size === 0) return;
+
+    const stageRect = this.stageEl.getBoundingClientRect();
+    const selfBtn = this.selfNodeEl.querySelector('.self-avatar');
+    const selfRect = selfBtn ? selfBtn.getBoundingClientRect() : this.selfNodeEl.getBoundingClientRect();
+    const sx = selfRect.left + selfRect.width / 2 - stageRect.left;
+    const sy = selfRect.top + selfRect.height / 2 - stageRect.top;
+
+    for (const [peerId, info] of this.activeBeams) {
+      const entry = this.peers.get(peerId);
+      if (!entry) continue;
+      const peerBtn = entry.el.querySelector('.peer-avatar-btn');
+      const pRect = peerBtn.getBoundingClientRect();
+      const px = pRect.left + pRect.width / 2 - stageRect.left;
+      const py = pRect.top + pRect.height / 2 - stageRect.top;
+
+      // Orient path from sender -> receiver so animated particles travel the real direction
+      const x1 = info.direction === 'send' ? sx : px;
+      const y1 = info.direction === 'send' ? sy : py;
+      const x2 = info.direction === 'send' ? px : sx;
+      const y2 = info.direction === 'send' ? py : sy;
+
+      // Gentle quadratic arc perpendicular to the straight line
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy) || 1;
+      const curve = Math.min(34, dist * 0.14);
+      const cx = mx - (dy / dist) * curve;
+      const cy = my + (dx / dist) * curve;
+
+      const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const pathId = `beam-p-${peerId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const glowPath = document.createElementNS(ns, 'path');
+      glowPath.setAttribute('d', d);
+      glowPath.setAttribute('class', 'beam-path-bg');
+
+      const corePath = document.createElementNS(ns, 'path');
+      corePath.setAttribute('id', pathId);
+      corePath.setAttribute('d', d);
+      corePath.setAttribute('class', 'beam-path-core');
+
+      this.beamPathsEl.appendChild(glowPath);
+      this.beamPathsEl.appendChild(corePath);
+
+      // Luminous traveling particles
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('r', i === 0 ? '4.5' : '3');
+        dot.setAttribute('fill', i % 2 === 0 ? '#22D3EE' : '#C4B5FD');
+        dot.setAttribute('class', 'beam-particle');
+        const anim = document.createElementNS(ns, 'animateMotion');
+        anim.setAttribute('dur', '1.35s');
+        anim.setAttribute('begin', `${(i * 0.45).toFixed(2)}s`);
+        anim.setAttribute('repeatCount', 'indefinite');
+        const mpath = document.createElementNS(ns, 'mpath');
+        mpath.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `#${pathId}`);
+        mpath.setAttribute('href', `#${pathId}`);
+        anim.appendChild(mpath);
+        dot.appendChild(anim);
+        this.beamPathsEl.appendChild(dot);
+      }
+    }
+  }
+}
+
+function hasFiles(e) {
+  return Array.from(e.dataTransfer?.types || []).includes('Files');
+}
+
+
+/* === ui.js === */
+
+
+class UIController {
+  constructor({ modalRoot, toastStack, historyDrawer, drawerBackdrop, historyList, historyBadge }) {
+    this.modalRoot = modalRoot;
+    this.toastStack = toastStack;
+    this.historyDrawer = historyDrawer;
+    this.drawerBackdrop = drawerBackdrop;
+    this.historyList = historyList;
+    this.historyBadge = historyBadge;
+    this.activeModalKey = null;
+  }
+
+  /* ============== Toasts ============== */
+  toast({ title, message = '', type = 'info', duration = 3800 }) {
+    const el = document.createElement('div');
+    el.className = `toast toast--${type}`;
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    el.innerHTML = `
+      <span class="toast__dot"></span>
+      <div class="toast__body">
+        <div class="toast__title">${escapeHtml(title)}</div>
+        ${message ? `<div class="toast__msg">${escapeHtml(message)}</div>` : ''}
+      </div>
+    `;
+    this.toastStack.appendChild(el);
+
+    const dismiss = () => {
+      if (el.classList.contains('is-exiting')) return;
+      el.classList.add('is-exiting');
+      setTimeout(() => el.remove(), 220);
+    };
+
+    el.addEventListener('click', dismiss);
+    if (duration > 0) setTimeout(dismiss, duration);
+    return dismiss;
+  }
+
+  /* ============== History Drawer ============== */
+  toggleHistory(open) {
+    const next = typeof open === 'boolean' ? open : !this.historyDrawer.classList.contains('is-open');
+    this.historyDrawer.classList.toggle('is-open', next);
+    this.drawerBackdrop.classList.toggle('is-open', next);
+    this.historyDrawer.setAttribute('aria-hidden', String(!next));
+  }
+
+  renderHistory(items) {
+    const count = items.length;
+    if (count > 0) {
+      this.historyBadge.textContent = count > 99 ? '99+' : String(count);
+      this.historyBadge.classList.remove('hidden');
+    } else {
+      this.historyBadge.classList.add('hidden');
+    }
+
+    if (count === 0) {
+      this.historyList.innerHTML = `<div class="history-empty">No transfers yet. Drop a file or send a text snippet to get started.</div>`;
+      return;
+    }
+
+    this.historyList.innerHTML = '';
+    for (const item of items) {
+      const card = document.createElement('div');
+      card.className = 'history-item';
+      const chipCls = item.status === 'completed'
+        ? 'status-chip--done'
+        : item.status === 'pending'
+          ? 'status-chip--pending'
+          : 'status-chip--error';
+      const chipText = item.status === 'completed'
+        ? (item.direction === 'send' ? 'Sent' : 'Received')
+        : item.status === 'declined'
+          ? 'Declined'
+          : 'Failed';
+
+      const metaParts = [
+        `${item.direction === 'send' ? 'To' : 'From'} ${item.peerName}`,
+        formatTime(item.timestamp),
+      ];
+      if (item.kind === 'file') {
+        metaParts.push(formatBytes(item.size));
+        if (item.avgSpeed > 0 && item.status === 'completed') metaParts.push(formatSpeed(item.avgSpeed));
+        if (item.transport) metaParts.push(item.transport === 'http' ? 'LAN Stream' : 'P2P');
+      }
+
+      card.innerHTML = `
+        <div class="history-item__top">
+          <div class="history-item__name">${escapeHtml(item.title)}</div>
+          <span class="status-chip ${chipCls}">${chipText}</span>
+        </div>
+        <div class="history-item__meta">${escapeHtml(metaParts.join(' · '))}</div>
+        ${item.kind === 'text' && item.text ? `
+          <div class="history-snippet selectable-text">${escapeHtml(item.text)}</div>
+          <div style="display:flex;gap:6px;margin-top:2px;">
+            <button class="btn btn--glass btn--sm js-copy-snip" type="button">${icons.copy()} Copy</button>
+            ${isLikelyUrl(item.text) ? `<a class="btn btn--glass btn--sm" href="${escapeHtml(item.text.trim())}" target="_blank" rel="noopener noreferrer">Open Link</a>` : ''}
+          </div>
+        ` : ''}
+        ${item.error ? `<div style="font-size:0.72rem;color:#FDA4AF;">${escapeHtml(item.error)}</div>` : ''}
+      `;
+
+      const copyBtn = card.querySelector('.js-copy-snip');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const ok = await copyToClipboard(item.text);
+          this.toast({
+            title: ok ? 'Copied to clipboard' : 'Copy failed',
+            type: ok ? 'success' : 'error',
+            duration: 2000,
+          });
+        });
+      }
+
+      this.historyList.appendChild(card);
+    }
+  }
+
+  /* ============== Modal Core ============== */
+  closeModal() {
+    this.modalRoot.innerHTML = '';
+    this.activeModalKey = null;
+  }
+
+  openModal(key, html, { dismissOnBackdrop = true, onClose } = {}) {
+    this.closeModal();
+    this.activeModalKey = key;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">${html}</div>`;
+
+    const close = () => {
+      if (this.activeModalKey === key) this.closeModal();
+      onClose?.();
+    };
+
+    if (dismissOnBackdrop) {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+      });
+    }
+
+    backdrop.querySelectorAll('.js-modal-close').forEach((btn) => btn.addEventListener('click', close));
+    this.modalRoot.appendChild(backdrop);
+    return { backdrop, close };
+  }
+
+  /* ============== QR Code & Network Modal ============== */
+  async openQrModal(peerCount = 0, cachedInfo = null) {
+    const { backdrop } = this.openModal('qr', `
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title">Connect Another Device</h2>
+          <div class="modal__subtitle">Scan with a phone or tablet on the same Wi-Fi</div>
+        </div>
+        <button class="icon-close js-modal-close" type="button" aria-label="Close">${icons.close()}</button>
+      </div>
+      <div class="modal__body">
+        <div id="qr-container" class="qr-box">
+          <span style="color:#64748B;font-size:0.8rem;">Generating QR…</span>
+        </div>
+        <div id="qr-iface-wrap" class="hidden">
+          <label class="field-label" for="qr-iface-select">Network Interface</label>
+          <select id="qr-iface-select" class="iface-select"></select>
+        </div>
+        <div class="url-copy-row">
+          <code id="qr-url-text">Loading local IP…</code>
+          <button id="btn-qr-copy" class="btn btn--primary btn--sm" type="button">Copy</button>
+        </div>
+        <div id="qr-https-note" class="info-note"></div>
+      </div>
+      <div class="modal__footer modal__footer--split">
+        <span style="font-size:0.78rem;color:var(--text-secondary);">${peerCount} nearby ${peerCount === 1 ? 'device' : 'devices'} connected</span>
+        <button class="btn btn--glass btn--sm js-modal-close" type="button">Done</button>
+      </div>
+    `);
+
+    const renderInfo = (info) => {
+      const qrBox = backdrop.querySelector('#qr-container');
+      const urlCode = backdrop.querySelector('#qr-url-text');
+      const copyBtn = backdrop.querySelector('#btn-qr-copy');
+      const ifaceWrap = backdrop.querySelector('#qr-iface-wrap');
+      const ifaceSelect = backdrop.querySelector('#qr-iface-select');
+      const httpsNote = backdrop.querySelector('#qr-https-note');
+      if (!qrBox) return;
+
+      qrBox.innerHTML = info.qrSvg || '';
+      urlCode.textContent = info.qrUrl || info.preferredUrl;
+
+      copyBtn.onclick = async () => {
+        const ok = await copyToClipboard(urlCode.textContent);
+        copyBtn.textContent = ok ? 'Copied!' : 'Copy';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+      };
+
+      const options = [];
+      for (const u of info.urls || []) {
+        if (u.https) options.push({ label: `${u.name} · HTTPS (${u.ip})`, value: u.https });
+        if (u.http) options.push({ label: `${u.name} · HTTP (${u.ip})`, value: u.http });
+      }
+      if (options.length > 1) {
+        ifaceWrap.classList.remove('hidden');
+        ifaceSelect.innerHTML = options
+          .map((o) => `<option value="${escapeHtml(o.value)}" ${o.value === (info.qrUrl || info.preferredUrl) ? 'selected' : ''}>${escapeHtml(o.label)}</option>`)
+          .join('');
+        ifaceSelect.onchange = async () => {
+          const picked = ifaceSelect.value;
+          urlCode.textContent = picked;
+          const svgResp = await fetch(`/api/qr?url=${encodeURIComponent(picked)}`);
+          if (svgResp.ok) qrBox.innerHTML = await svgResp.text();
+        };
+      }
+
+      if (info.httpsEnabled) {
+        httpsNote.className = 'info-note info-note--ok';
+        httpsNote.innerHTML = info.tlsSource === 'self-signed-auto'
+          ? 'HTTPS active (self-signed cert). Accept the one-time browser prompt on phones, or run <code>npm run cert</code> with <code>mkcert</code> for warning-free PWA install.'
+          : 'HTTPS active with local certificate — full PWA install &amp; mobile Share Sheet are enabled over Wi-Fi.';
+      } else {
+        httpsNote.className = 'info-note';
+        httpsNote.innerHTML = 'Serving plain HTTP over LAN. File transfer works right now, and for mobile PWA install / Share Sheet run <code>npm run cert &amp;&amp; npm run start:https</code>.';
+      }
+    };
+
+    if (cachedInfo) renderInfo(cachedInfo);
+
+    try {
+      const resp = await fetch('/api/info', { cache: 'no-store' });
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+      }
+      renderInfo(await resp.json());
+    } catch (err) {
+      if (cachedInfo) return;
+      const qrBox = backdrop.querySelector('#qr-container');
+      const urlCode = backdrop.querySelector('#qr-url-text');
+      const httpsNote = backdrop.querySelector('#qr-https-note');
+      if (urlCode) urlCode.textContent = window.location.href;
+      const copyBtn = backdrop.querySelector('#btn-qr-copy');
+      if (copyBtn) {
+        copyBtn.onclick = async () => {
+          const ok = await copyToClipboard(window.location.href);
+          copyBtn.textContent = ok ? 'Copied!' : 'Copy';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        };
+      }
+      if (qrBox) {
+        qrBox.innerHTML = `<div style="color:#0B0F19;font-size:0.78rem;padding:14px;text-align:center;line-height:1.45;"><strong>Static PWA Mode</strong><br><br>Open this link on your other device &amp; use <strong>Pair Device</strong> for direct zero-server transfer.</div>`;
+      }
+      if (httpsNote) {
+        httpsNote.className = 'info-note info-note--ok';
+        httpsNote.innerHTML = 'Running as a standalone static HTML/PWA (no Node server needed). Tap <strong>Pair Device</strong> to link two devices directly via WebRTC, or run <code>npm start</code> on a computer for automatic Wi-Fi radar discovery.';
+      }
+    }
+  }
+
+  /* ============== Serverless Direct P2P Pairing Modal ============== */
+  openDirectPairModal({ isConnected = false, peerName = '', serverUrl = '', onCreateOffer, onAcceptOffer, onApplyAnswer, onDisconnect, onConnectServer }) {
+    const { backdrop, close } = this.openModal('direct-pair', `
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title">Direct P2P Pair</h2>
+          <div class="modal__subtitle">Zero-cloud Wi-Fi pairing without a signaling server</div>
+        </div>
+        <button class="icon-close js-modal-close" type="button" aria-label="Close">${icons.close()}</button>
+      </div>
+      <div class="modal__body scroll-area" style="max-height:66dvh;">
+        ${isConnected ? `
+          <div class="info-note info-note--ok">Connected directly to <strong>${escapeHtml(peerName)}</strong> over WebRTC! Tap their node on the radar or drop files to beam.</div>
+          <button id="btn-dp-disconnect" class="btn btn--danger btn--sm" type="button">Disconnect Peer</button>
+        ` : `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label class="field-label" style="margin:0;">1. Sender: Create Pairing Code</label>
+            <div class="input-row">
+              <button id="btn-dp-offer" class="btn btn--primary btn--sm" type="button" style="flex:1;">Generate Code</button>
+              <button id="btn-dp-copy-offer" class="btn btn--glass btn--sm" type="button" disabled>Copy</button>
+            </div>
+            <textarea id="dp-offer-out" class="text-area" style="min-height:62px;font-family:var(--font-mono);font-size:0.7rem;" readonly placeholder="Your offer code (AB1:...) will appear here — send it to the other device."></textarea>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label class="field-label" for="dp-remote-in" style="margin:0;">2. Receiver (paste offer) or Sender (paste reply)</label>
+            <textarea id="dp-remote-in" class="text-area" style="min-height:62px;font-family:var(--font-mono);font-size:0.7rem;" placeholder="Paste AB1:... code from the other device here"></textarea>
+            <div class="input-row">
+              <button id="btn-dp-accept" class="btn btn--glass btn--sm" type="button" style="flex:1;">Join &amp; Make Reply</button>
+              <button id="btn-dp-apply" class="btn btn--primary btn--sm" type="button" style="flex:1;">Finish Pairing</button>
+            </div>
+          </div>
+
+          <div id="dp-reply-wrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+            <label class="field-label" style="margin:0;">Send this Reply Code back to Step 2 on the first device:</label>
+            <textarea id="dp-reply-out" class="text-area" style="min-height:62px;font-family:var(--font-mono);font-size:0.7rem;" readonly></textarea>
+            <button id="btn-dp-copy-reply" class="btn btn--primary btn--sm" type="button">Copy Reply Code</button>
+          </div>
+        `}
+
+        <div style="border-top:1px solid var(--glass-border);padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+          <label class="field-label" for="dp-server-url" style="margin:0;">Or connect to a local AirBeam server (auto-discovery)</label>
+          <div class="input-row">
+            <input id="dp-server-url" class="text-input" type="url" value="${escapeHtml(serverUrl)}" placeholder="wss://192.168.0.x:3443">
+            <button id="btn-dp-server" class="btn btn--glass btn--sm" type="button">Connect</button>
+          </div>
+          <div class="modal__subtitle" style="font-size:0.71rem;">Tip: On iPhone Safari, use <code>wss://</code> from HTTPS pages or open your computer's LAN URL directly.</div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--glass btn--sm js-modal-close" type="button">Done</button>
+      </div>
+    `);
+
+    const discBtn = backdrop.querySelector('#btn-dp-disconnect');
+    if (discBtn) {
+      discBtn.onclick = () => { onDisconnect?.(); close(); };
+    }
+
+    const offerBtn = backdrop.querySelector('#btn-dp-offer');
+    const offerOut = backdrop.querySelector('#dp-offer-out');
+    const copyOfferBtn = backdrop.querySelector('#btn-dp-copy-offer');
+    const remoteIn = backdrop.querySelector('#dp-remote-in');
+    const acceptBtn = backdrop.querySelector('#btn-dp-accept');
+    const applyBtn = backdrop.querySelector('#btn-dp-apply');
+    const replyWrap = backdrop.querySelector('#dp-reply-wrap');
+    const replyOut = backdrop.querySelector('#dp-reply-out');
+    const copyReplyBtn = backdrop.querySelector('#btn-dp-copy-reply');
+
+    if (offerBtn) {
+      offerBtn.onclick = async () => {
+        offerBtn.disabled = true;
+        offerBtn.textContent = 'Generating…';
+        try {
+          const code = await onCreateOffer?.();
+          offerOut.value = code || '';
+          copyOfferBtn.disabled = !code;
+          this.toast({ title: 'Pairing code ready', message: 'Copy and send it to your other device.', type: 'success' });
+        } catch (err) {
+          this.toast({ title: 'Could not create code', message: err?.message, type: 'error' });
+        } finally {
+          offerBtn.disabled = false;
+          offerBtn.textContent = 'Generate Code';
+        }
+      };
+    }
+
+    if (copyOfferBtn) {
+      copyOfferBtn.onclick = async () => {
+        const ok = await copyToClipboard(offerOut.value);
+        copyOfferBtn.textContent = ok ? 'Copied!' : 'Copy';
+        setTimeout(() => { copyOfferBtn.textContent = 'Copy'; }, 1600);
+      };
+    }
+
+    if (acceptBtn) {
+      acceptBtn.onclick = async () => {
+        const val = remoteIn.value.trim();
+        if (!val) {
+          this.toast({ title: 'Paste an offer code first', type: 'warning' });
+          return;
+        }
+        acceptBtn.disabled = true;
+        acceptBtn.textContent = 'Generating…';
+        try {
+          const reply = await onAcceptOffer?.(val);
+          replyOut.value = reply || '';
+          replyWrap.classList.remove('hidden');
+          this.toast({ title: 'Reply code created', message: 'Send this back to complete pairing.', type: 'success' });
+        } catch (err) {
+          this.toast({ title: 'Pairing failed', message: err?.message, type: 'error' });
+        } finally {
+          acceptBtn.disabled = false;
+          acceptBtn.textContent = 'Join & Make Reply';
+        }
+      };
+    }
+
+    if (copyReplyBtn) {
+      copyReplyBtn.onclick = async () => {
+        const ok = await copyToClipboard(replyOut.value);
+        copyReplyBtn.textContent = ok ? 'Copied!' : 'Copy Reply Code';
+        setTimeout(() => { copyReplyBtn.textContent = 'Copy Reply Code'; }, 1600);
+      };
+    }
+
+    if (applyBtn) {
+      applyBtn.onclick = async () => {
+        const val = remoteIn.value.trim();
+        if (!val) {
+          this.toast({ title: 'Paste the reply code first', type: 'warning' });
+          return;
+        }
+        try {
+          await onApplyAnswer?.(val);
+          this.toast({ title: 'Connecting directly…', message: 'Keep both devices on the same Wi-Fi.', type: 'info' });
+          close();
+        } catch (err) {
+          this.toast({ title: 'Invalid reply code', message: err?.message, type: 'error' });
+        }
+      };
+    }
+
+    const serverBtn = backdrop.querySelector('#btn-dp-server');
+    const serverInput = backdrop.querySelector('#dp-server-url');
+    if (serverBtn && serverInput) {
+      serverBtn.onclick = () => {
+        const u = serverInput.value.trim();
+        onConnectServer?.(u);
+        close();
+      };
+    }
+  }
+
+  /* ============== Incoming Transfer Prompt ============== */
+  openIncomingModal(request, { onAccept, onDecline }) {
+    const files = Array.isArray(request.files) ? request.files : [];
+    const totalSize = files.reduce((s, f) => s + (Number(f.size) || 0), 0);
+    const canPickSave = files.length === 1 && typeof window.showSaveFilePicker === 'function' && window.isSecureContext;
+
+    const listHtml = files.slice(0, 40).map((f) => `
+      <div class="file-row">
+        <span style="color:var(--cyan-soft);display:inline-flex;width:16px;height:16px;flex-shrink:0;">${icons.file()}</span>
+        <span class="file-row__name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+        <span class="file-row__size">${formatBytes(f.size)}</span>
+      </div>
+    `).join('') + (files.length > 40 ? `<div class="modal__subtitle" style="text-align:center;">+${files.length - 40} more files…</div>` : '');
+
+    const { backdrop, close } = this.openModal('incoming', `
+      <div class="modal__header">
+        <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+          <div class="device-dot" style="width:40px;height:40px;background:${escapeHtml(request.fromColor || '#06B6D4')};">${deviceIcon(request.fromDeviceType)}</div>
+          <div style="min-width:0;">
+            <h2 class="modal__title">Incoming Transfer</h2>
+            <div class="modal__subtitle">${escapeHtml(request.fromName)} wants to send ${files.length} ${files.length === 1 ? 'file' : 'files'} (${formatBytes(totalSize)})</div>
+          </div>
+        </div>
+        <span class="status-chip status-chip--pending">Pending</span>
+      </div>
+      <div class="modal__body">
+        <div class="file-list scroll-area">${listHtml}</div>
+      </div>
+      <div class="modal__footer modal__footer--split">
+        <button id="btn-inc-decline" class="btn btn--danger btn--sm" type="button">Decline</button>
+        <div style="display:flex;gap:8px;">
+          ${canPickSave ? `<button id="btn-inc-save-as" class="btn btn--glass btn--sm" type="button">Save As…</button>` : ''}
+          <button id="btn-inc-accept" class="btn btn--primary btn--sm" type="button">Accept</button>
+        </div>
+      </div>
+    `, { dismissOnBackdrop: false });
+
+    let decided = false;
+    const decline = () => {
+      if (decided) return;
+      decided = true;
+      close();
+      onDecline?.();
+    };
+
+    backdrop.querySelector('#btn-inc-decline').onclick = decline;
+    backdrop.querySelector('#btn-inc-accept').onclick = () => {
+      if (decided) return;
+      decided = true;
+      close();
+      onAccept?.({ fileHandle: null });
+    };
+
+    const saveAsBtn = backdrop.querySelector('#btn-inc-save-as');
+    if (saveAsBtn) {
+      saveAsBtn.onclick = async () => {
+        try {
+          const handle = await window.showSaveFilePicker({ suggestedName: files[0].name });
+          if (decided) return;
+          decided = true;
+          close();
+          onAccept?.({ fileHandle: handle });
+        } catch (err) {
+          // User canceled save picker; leave modal open
+          if (err?.name !== 'AbortError') {
+            this.toast({ title: 'Could not open file picker', message: err?.message, type: 'warning' });
+          }
+        }
+      };
+    }
+
+    return { closeIfOpen: () => { if (!decided) { decided = true; close(); } } };
+  }
+
+  /* ============== Text / Clipboard Snippet Send Modal ============== */
+  openSendTextModal({ peers, preselectedPeerId = null, initialText = '', onSend }) {
+    let selectedId = preselectedPeerId || peers[0]?.id || null;
+
+    const { backdrop, close } = this.openModal('send-text', `
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title">Send Text Snippet</h2>
+          <div class="modal__subtitle">Share a link, note, or clipboard text directly over Wi-Fi</div>
+        </div>
+        <button class="icon-close js-modal-close" type="button" aria-label="Close">${icons.close()}</button>
+      </div>
+      <div class="modal__body">
+        <div>
+          <label class="field-label">Recipient</label>
+          <div id="text-peer-chips" class="peer-chip-list">
+            ${peers.length === 0
+              ? `<span style="font-size:0.8rem;color:var(--text-secondary);">No other devices on the radar yet.</span>`
+              : peers.map((p) => `
+                  <button class="peer-chip ${p.id === selectedId ? 'is-selected' : ''}" type="button" data-peer-id="${escapeHtml(p.id)}">
+                    <span class="device-dot" style="width:18px;height:18px;background:${escapeHtml(p.color || '#06B6D4')};">${deviceIcon(p.deviceType)}</span>
+                    ${escapeHtml(p.name)}
+                  </button>
+                `).join('')}
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label class="field-label" for="snippet-textarea" style="margin:0;">Message / Clipboard</label>
+            <button id="btn-paste-clip" class="btn btn--glass btn--sm" type="button" style="height:26px;font-size:0.72rem;padding:0 10px;">Paste</button>
+          </div>
+          <textarea id="snippet-textarea" class="text-area" placeholder="Paste a URL, Wi-Fi password, code snippet, or message…">${escapeHtml(initialText)}</textarea>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--glass btn--sm js-modal-close" type="button">Cancel</button>
+        <button id="btn-send-snippet" class="btn btn--primary btn--sm" type="button" ${peers.length === 0 ? 'disabled' : ''}>${icons.send()} Send Snippet</button>
+      </div>
+    `);
+
+    const chips = backdrop.querySelectorAll('.peer-chip');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        selectedId = chip.dataset.peerId;
+        chips.forEach((c) => c.classList.toggle('is-selected', c === chip));
+      });
+    });
+
+    const textarea = backdrop.querySelector('#snippet-textarea');
+    setTimeout(() => textarea?.focus(), 60);
+
+    backdrop.querySelector('#btn-paste-clip').onclick = async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) textarea.value = text;
+      } catch {
+        this.toast({ title: 'Clipboard read blocked', message: 'Use Ctrl/Cmd+V to paste.', type: 'warning', duration: 2400 });
+      }
+    };
+
+    backdrop.querySelector('#btn-send-snippet').onclick = () => {
+      const text = textarea.value.trim();
+      const target = peers.find((p) => p.id === selectedId);
+      if (!target) {
+        this.toast({ title: 'Choose a device first', type: 'warning' });
+        return;
+      }
+      if (!text) {
+        this.toast({ title: 'Enter text to send', type: 'warning' });
+        return;
+      }
+      onSend?.(target, text);
+      close();
+    };
+  }
+
+  /* ============== Received Text Snippet Modal ============== */
+  openReceivedTextModal(msg) {
+    const url = isLikelyUrl(msg.text) ? msg.text.trim() : null;
+    const { backdrop } = this.openModal('recv-text', `
+      <div class="modal__header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="device-dot" style="width:36px;height:36px;background:${escapeHtml(msg.fromColor || '#06B6D4')};">${deviceIcon(msg.fromDeviceType)}</div>
+          <div>
+            <h2 class="modal__title">Text from ${escapeHtml(msg.fromName)}</h2>
+            <div class="modal__subtitle">${formatTime(msg.sentAt || Date.now())} · Local Wi-Fi</div>
+          </div>
+        </div>
+        <button class="icon-close js-modal-close" type="button" aria-label="Close">${icons.close()}</button>
+      </div>
+      <div class="modal__body">
+        <div class="history-snippet selectable-text" style="max-height:220px;overflow-y:auto;font-size:0.88rem;padding:13px;">${escapeHtml(msg.text)}</div>
+      </div>
+      <div class="modal__footer">
+        ${url ? `<a class="btn btn--glass btn--sm" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open Link</a>` : ''}
+        <button id="btn-copy-recv" class="btn btn--primary btn--sm" type="button">${icons.copy()} Copy Text</button>
+      </div>
+    `);
+
+    backdrop.querySelector('#btn-copy-recv').onclick = async () => {
+      const ok = await copyToClipboard(msg.text);
+      this.toast({
+        title: ok ? 'Copied to clipboard' : 'Copy failed',
+        type: ok ? 'success' : 'error',
+        duration: 2200,
+      });
+    };
+  }
+
+  /* ============== Edit Device Identity Modal ============== */
+  openDeviceModal(current, { onSave }) {
+    let deviceType = current.deviceType || 'laptop';
+    let color = current.color || '#06B6D4';
+
+    const { backdrop, close } = this.openModal('device', `
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title">Your Device</h2>
+          <div class="modal__subtitle">How nearby devices see you on the radar</div>
+        </div>
+        <button class="icon-close js-modal-close" type="button" aria-label="Close">${icons.close()}</button>
+      </div>
+      <div class="modal__body">
+        <div>
+          <label class="field-label" for="device-name-input">Nickname</label>
+          <div class="input-row">
+            <input id="device-name-input" class="text-input" type="text" maxlength="28" value="${escapeHtml(current.name || '')}" placeholder="e.g. Cyan Fox">
+            <button id="btn-dice-name" class="btn btn--glass" type="button" title="Random name" aria-label="Generate random nickname" style="padding:0 12px;">${icons.dice()}</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Device Icon</label>
+          <div class="picker-grid">
+            ${['phone', 'tablet', 'laptop', 'desktop'].map((t) => `
+              <button class="type-option ${t === deviceType ? 'is-selected' : ''}" type="button" data-type="${t}">
+                <span style="width:22px;height:22px;display:inline-flex;">${deviceIcon(t)}</span>
+                <span style="text-transform:capitalize;">${t}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Accent Glow</label>
+          <div class="swatch-row">
+            ${AVATAR_COLORS.map((c) => `
+              <button class="color-swatch ${c.toLowerCase() === color.toLowerCase() ? 'is-selected' : ''}" type="button" data-color="${c}" style="background:${c};" aria-label="Select color ${c}"></button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--glass btn--sm js-modal-close" type="button">Cancel</button>
+        <button id="btn-save-device" class="btn btn--primary btn--sm" type="button">Save Changes</button>
+      </div>
+    `);
+
+    const nameInput = backdrop.querySelector('#device-name-input');
+    backdrop.querySelector('#btn-dice-name').onclick = () => {
+      nameInput.value = randomFunName();
+    };
+
+    const typeBtns = backdrop.querySelectorAll('.type-option');
+    typeBtns.forEach((btn) => {
+      btn.onclick = () => {
+        deviceType = btn.dataset.type;
+        typeBtns.forEach((b) => b.classList.toggle('is-selected', b === btn));
+      };
+    });
+
+    const colorBtns = backdrop.querySelectorAll('.color-swatch');
+    colorBtns.forEach((btn) => {
+      btn.onclick = () => {
+        color = btn.dataset.color;
+        colorBtns.forEach((b) => b.classList.toggle('is-selected', b === btn));
+      };
+    });
+
+    backdrop.querySelector('#btn-save-device').onclick = () => {
+      const nextName = nameInput.value.trim().slice(0, 28) || current.name;
+      onSave?.({ name: nextName, deviceType, color });
+      close();
+    };
+  }
+
+  /* ============== iOS Safari Add to Home Screen Hint ============== */
+  openIosInstallModal() {
+    this.openModal('ios-install', `
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title">Install AirBeam on iOS</h2>
+          <div class="modal__subtitle">Add AirBeam to your Home Screen for standalone native feel</div>
+        </div>
+        <button class="icon-close js-modal-close" type="button" aria-label="Close">${icons.close()}</button>
+      </div>
+      <div class="modal__body">
+        <ol class="ios-steps">
+          <li><span class="ios-step-num">1</span><span>Tap the <strong>Share</strong> icon in Safari's bottom toolbar.</span></li>
+          <li><span class="ios-step-num">2</span><span>Scroll down and choose <strong>Add to Home Screen</strong>.</span></li>
+          <li><span class="ios-step-num">3</span><span>Tap <strong>Add</strong> — AirBeam launches fullscreen offline on your LAN.</span></li>
+        </ol>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--primary btn--sm js-modal-close" type="button">Got it</button>
+      </div>
+    `);
+  }
+}
+
+
+/* === app.js === */
+
+
+
+
+
+
+
+
+const IS_STATIC_HOST =
+  true || window.location.protocol === 'file:' ||
+  /\.github\.io$/i.test(window.location.hostname) ||
+  new URLSearchParams(window.location.search).get('mode') === 'direct';
+
+const state = {
+  self: { id: getOrCreateTabPeerId(), name: 'Setting up…', color: '#06B6D4', deviceType: 'phone' },
+  peers: new Map(), // id -> peer
+  queuedFiles: [],
+  pendingTargetPeerId: null,
+  activeHudTransferId: null,
+  activeIncomingModal: null,
+  activeIncomingId: null,
+  history: loadHistory(),
+  localIp: null,
+  networkInfo: null,
+  staticMode: IS_STATIC_HOST,
+  customServerUrl: '',
+  deferredInstallPrompt: null,
+};
+
+// DOM References
+const $ = (id) => document.getElementById(id);
+const els = {
+  btnInstall: $('btn-install'),
+  installIcon: $('install-icon'),
+  btnInstallDismiss: $('btn-install-dismiss'),
+  btnStatus: $('btn-status'),
+  statusDot: $('status-dot'),
+  statusIp: $('status-ip'),
+  btnDevice: $('btn-device'),
+  selfPillDot: $('self-pill-dot'),
+  selfPillName: $('self-pill-name'),
+  btnShareText: $('btn-share-text'),
+  btnHistory: $('btn-history'),
+  historyIcon: $('history-icon'),
+  historyBadge: $('history-badge'),
+  btnQr: $('btn-qr'),
+  btnEmptyQr: $('btn-empty-qr'),
+  radarStage: $('radar-stage'),
+  beamPaths: $('beam-paths'),
+  selfNode: $('self-node'),
+  selfAvatarBtn: $('self-avatar-btn'),
+  selfAvatarIcon: $('self-avatar-icon'),
+  selfNodeName: $('self-node-name'),
+  peersLayer: $('peers-layer'),
+  radarEmpty: $('radar-empty'),
+  queueBar: $('queue-bar'),
+  queueTitle: $('queue-title'),
+  queueHint: $('queue-hint'),
+  btnQueueSend: $('btn-queue-send'),
+  btnQueueClear: $('btn-queue-clear'),
+  dropZone: $('drop-zone'),
+  dropZoneIcon: $('drop-zone-icon'),
+  btnBrowse: $('btn-browse'),
+  btnDockText: $('btn-dock-text'),
+  fileInput: $('file-input'),
+  dragOverlay: $('drag-overlay'),
+  dragOverlayIcon: $('drag-overlay-icon'),
+  drawerBackdrop: $('drawer-backdrop'),
+  historyDrawer: $('history-drawer'),
+  btnCloseHistory: $('btn-close-history'),
+  btnClearHistory: $('btn-clear-history'),
+  historyList: $('history-list'),
+  modalRoot: $('modal-root'),
+  toastStack: $('toast-stack'),
+  transferHud: $('transfer-hud'),
+  hudDirection: $('hud-direction'),
+  hudTitle: $('hud-title'),
+  hudTransport: $('hud-transport'),
+  hudFill: $('hud-fill'),
+  hudProgressText: $('hud-progress-text'),
+  hudSpeedEta: $('hud-speed-eta'),
+  btnHudCancel: $('btn-hud-cancel'),
+};
+
+// Mount Static Icons
+els.installIcon.innerHTML = icons.install();
+els.btnInstallDismiss.innerHTML = icons.close();
+els.btnInstallDismiss.querySelector('svg').style.width = '12px';
+els.btnInstallDismiss.querySelector('svg').style.height = '12px';
+els.btnShareText.innerHTML = icons.text();
+els.historyIcon.innerHTML = icons.history();
+els.btnQr.innerHTML = icons.qr();
+els.dropZoneIcon.innerHTML = icons.upload();
+els.dragOverlayIcon.innerHTML = icons.upload();
+els.btnCloseHistory.innerHTML = icons.close();
+
+// Controllers
+const ui = new UIController({
+  modalRoot: els.modalRoot,
+  toastStack: els.toastStack,
+  historyDrawer: els.historyDrawer,
+  drawerBackdrop: els.drawerBackdrop,
+  historyList: els.historyList,
+  historyBadge: els.historyBadge,
+});
+
+const signaling = new SignalingClient();
+
+function sendToPeer(peer, files) {
+  if (!peer) return;
+  if (peer.isDirect) {
+    directPeer.sendFiles(files).catch((err) => {
+      radar.setPeerTransferState(peer.id, 'error');
+      hideHud('direct');
+      ui.toast({ title: 'Direct transfer failed', message: err?.message, type: 'error' });
+    });
+    return;
+  }
+  transferEngine.sendFiles(peer, files);
+}
+
+const directPeer = new DirectPeerSession({
+  onConnected: (peer) => {
+    state.peers.set(peer.id, peer);
+    radar.addPeer(peer);
+    updateQueueBar();
+    els.statusDot.dataset.state = 'online';
+    els.statusIp.textContent = 'Direct P2P';
+    ui.toast({ title: `Paired with ${peer.name}`, message: 'Direct WebRTC channel ready!', type: 'success' });
+  },
+  onDisconnected: (peerId) => {
+    const peer = state.peers.get(peerId);
+    state.peers.delete(peerId);
+    radar.removePeer(peerId);
+    updateQueueBar();
+    if (peer) ui.toast({ title: `${peer.name} disconnected`, type: 'warning' });
+  },
+  onSendStart: (peer, info) => {
+    state.activeHudTransferId = 'direct';
+    els.transferHud.classList.remove('hidden');
+    els.hudDirection.textContent = 'Sending';
+    els.hudTitle.textContent = info.name;
+    els.hudTransport.textContent = 'Direct P2P';
+    radar.setPeerTransferState(peer.id, 'transferring', { percent: 0, direction: 'send' });
+  },
+  onReceiveStart: (peer, info) => {
+    state.activeHudTransferId = 'direct';
+    els.transferHud.classList.remove('hidden');
+    els.hudDirection.textContent = 'Receiving';
+    els.hudTitle.textContent = info.name;
+    els.hudTransport.textContent = 'Direct P2P';
+    radar.setPeerTransferState(peer.id, 'transferring', { percent: 0, direction: 'receive' });
+  },
+  onProgress: (peer, stats) => {
+    if (!peer) return;
+    radar.setPeerTransferState(peer.id, 'transferring', { percent: stats.percent, direction: stats.direction });
+    els.hudDirection.textContent = stats.direction === 'send' ? 'Sending' : 'Receiving';
+    els.hudTitle.textContent = stats.fileName;
+    els.hudFill.style.width = `${stats.percent.toFixed(1)}%`;
+    els.hudProgressText.textContent = `${Math.round(stats.percent)}% · ${formatBytes(stats.bytes)} / ${formatBytes(stats.total)}`;
+    els.hudSpeedEta.textContent = `${formatSpeed(stats.speed)} · ETA ${formatEta(stats.eta)}`;
+  },
+  onComplete: (peer, info) => {
+    if (peer) radar.setPeerTransferState(peer.id, 'completed');
+    hideHud('direct');
+    addHistory({
+      kind: 'file',
+      direction: info.direction,
+      peerName: peer?.name || 'Direct Peer',
+      title: info.title,
+      size: info.size,
+      avgSpeed: info.avgSpeed,
+      transport: 'webrtc',
+      status: 'completed',
+    });
+    ui.toast({
+      title: info.direction === 'send' ? 'Sent directly!' : 'File received!',
+      message: `${info.title} (${formatBytes(info.size)})`,
+      type: 'success',
+    });
+  },
+  onText: (msg) => {
+    addHistory({
+      kind: 'text',
+      direction: 'receive',
+      peerName: msg.fromName,
+      title: 'Text snippet',
+      text: msg.text,
+      status: 'completed',
+    });
+    ui.openReceivedTextModal(msg);
+  },
+});
+
+const radar = new RadarView({
+  stageEl: els.radarStage,
+  peersLayerEl: els.peersLayer,
+  selfNodeEl: els.selfNode,
+  beamPathsEl: els.beamPaths,
+  emptyEl: els.radarEmpty,
+  onPeerClick: (peer) => {
+    if (!peer) return;
+    if (state.queuedFiles.length > 0) {
+      const files = [...state.queuedFiles];
+      clearQueue();
+      sendToPeer(peer, files);
+    } else {
+      state.pendingTargetPeerId = peer.id;
+      els.fileInput.value = '';
+      els.fileInput.click();
+    }
+  },
+  onPeerTextClick: (peer) => {
+    if (!peer) return;
+    ui.openSendTextModal({
+      peers: [...state.peers.values()],
+      preselectedPeerId: peer.id,
+      onSend: sendTextSnippet,
+    });
+  },
+  onPeerFileDrop: (peer, fileList) => {
+    clearDragOverlay();
+    sendToPeer(peer, fileList);
+  },
+});
+
+const transferEngine = new TransferEngine(signaling, {
+  onIncomingRequest: (req) => {
+    state.activeIncomingId = req.transferId;
+    state.activeIncomingModal = ui.openIncomingModal(req, {
+      onAccept: ({ fileHandle }) => {
+        state.activeIncomingModal = null;
+        state.activeIncomingId = null;
+        transferEngine.acceptIncoming(req, { fileHandle });
+      },
+      onDecline: () => {
+        state.activeIncomingModal = null;
+        state.activeIncomingId = null;
+        transferEngine.declineIncoming(req);
+        addHistory({
+          kind: 'file',
+          direction: 'receive',
+          peerName: req.fromName,
+          title: summarizeFiles(req.files),
+          size: req.totalSize,
+          status: 'declined',
+        });
+      },
+    });
+  },
+
+  onSessionStart: (session) => {
+    state.activeHudTransferId = session.transferId;
+    radar.setPeerTransferState(session.peerId, session.role === 'sender' ? 'pending' : 'transferring', {
+      percent: 0,
+      direction: session.role === 'sender' ? 'send' : 'receive',
+    });
+    showHud(session);
+  },
+
+  onStateChange: (session) => {
+    if (session.status === 'transferring') {
+      radar.setPeerTransferState(session.peerId, 'transferring', {
+        percent: 0,
+        direction: session.role === 'sender' ? 'send' : 'receive',
+      });
+    }
+    if (state.activeHudTransferId === session.transferId) {
+      els.hudDirection.textContent = session.role === 'sender'
+        ? (session.status === 'pending' ? 'Waiting' : 'Sending')
+        : 'Receiving';
+      els.hudTransport.textContent = session.transport === 'http' ? 'LAN Stream' : 'P2P WebRTC';
+    }
+  },
+
+  onTransportChanged: (session, mode) => {
+    if (state.activeHudTransferId === session.transferId) {
+      els.hudTransport.textContent = mode === 'http' ? 'LAN Stream' : 'P2P WebRTC';
+    }
+    if (mode === 'http') {
+      ui.toast({
+        title: 'Switched to direct LAN stream',
+        message: 'Peer-to-peer UDP blocked on Wi-Fi; streaming zero-disk over local IP.',
+        type: 'info',
+        duration: 3200,
+      });
+    }
+  },
+
+  onProgress: (session, stats) => {
+    radar.setPeerTransferState(session.peerId, 'transferring', {
+      percent: stats.percent,
+      direction: session.role === 'sender' ? 'send' : 'receive',
+    });
+    if (state.activeHudTransferId === session.transferId) {
+      els.hudDirection.textContent = session.role === 'sender' ? 'Sending' : 'Receiving';
+      els.hudTitle.textContent = stats.fileName || summarizeFiles(session.metas);
+      els.hudFill.style.width = `${stats.percent.toFixed(1)}%`;
+      els.hudProgressText.textContent = `${Math.round(stats.percent)}% · ${formatBytes(stats.bytes)} / ${formatBytes(stats.total)}`;
+      els.hudSpeedEta.textContent = `${formatSpeed(stats.speed)} · ETA ${formatEta(stats.eta)}`;
+    }
+  },
+
+  onComplete: (session, { avgSpeed }) => {
+    radar.setPeerTransferState(session.peerId, 'completed');
+    hideHud(session.transferId);
+    const title = summarizeFiles(session.metas);
+    addHistory({
+      kind: 'file',
+      direction: session.role === 'sender' ? 'send' : 'receive',
+      peerName: session.peerName,
+      title,
+      size: session.totalSize,
+      avgSpeed,
+      transport: session.transport,
+      status: 'completed',
+    });
+    ui.toast({
+      title: session.role === 'sender' ? 'Transfer complete!' : 'File received!',
+      message: `${title} (${formatBytes(session.totalSize)}) · ${formatSpeed(avgSpeed)}`,
+      type: 'success',
+    });
+  },
+
+  onTransferDeclined: (session, fromName) => {
+    radar.setPeerTransferState(session.peerId, 'error');
+    hideHud(session.transferId);
+    addHistory({
+      kind: 'file',
+      direction: 'send',
+      peerName: fromName || session.peerName,
+      title: summarizeFiles(session.metas),
+      size: session.totalSize,
+      status: 'declined',
+    });
+    ui.toast({
+      title: `Declined by ${fromName || session.peerName}`,
+      message: summarizeFiles(session.metas),
+      type: 'error',
+    });
+  },
+
+  onError: (session, reason) => {
+    radar.setPeerTransferState(session.peerId, 'error');
+    hideHud(session.transferId);
+    addHistory({
+      kind: 'file',
+      direction: session.role === 'sender' ? 'send' : 'receive',
+      peerName: session.peerName,
+      title: summarizeFiles(session.metas),
+      size: session.totalSize,
+      status: 'error',
+      error: reason,
+    });
+    ui.toast({
+      title: 'Transfer stopped',
+      message: reason,
+      type: 'error',
+    });
+  },
+});
+
+function summarizeFiles(metas) {
+  if (!metas || metas.length === 0) return 'File';
+  if (metas.length === 1) return metas[0].name;
+  return `${metas[0].name} + ${metas.length - 1} more`;
+}
+
+function showHud(session) {
+  els.transferHud.classList.remove('hidden');
+  els.hudDirection.textContent = session.role === 'sender' ? 'Waiting' : 'Receiving';
+  els.hudTitle.textContent = summarizeFiles(session.metas);
+  els.hudTransport.textContent = session.transport === 'http' ? 'LAN Stream' : 'P2P WebRTC';
+  els.hudFill.style.width = '0%';
+  els.hudProgressText.textContent = `0% · 0 B / ${formatBytes(session.totalSize)}`;
+  els.hudSpeedEta.textContent = '0.0 MB/s · ETA —';
+}
+
+function hideHud(transferId) {
+  if (state.activeHudTransferId === transferId) {
+    state.activeHudTransferId = null;
+    setTimeout(() => {
+      if (!state.activeHudTransferId) els.transferHud.classList.add('hidden');
+    }, 650);
+  }
+}
+
+function addHistory(entry) {
+  state.history.unshift({
+    id: crypto.randomUUID(),
+    timestamp: Date.now(),
+    ...entry,
+  });
+  if (state.history.length > 50) state.history.length = 50;
+  saveHistory(state.history);
+  ui.renderHistory(state.history);
+}
+
+function renderSelf() {
+  els.selfPillName.textContent = state.self.name;
+  els.selfNodeName.textContent = state.self.name;
+  els.selfPillDot.style.background = state.self.color || '#06B6D4';
+  els.selfPillDot.innerHTML = deviceIcon(state.self.deviceType);
+  els.selfAvatarIcon.innerHTML = deviceIcon(state.self.deviceType);
+  els.selfAvatarBtn.style.background = `linear-gradient(145deg, ${state.self.color || '#06B6D4'}44, rgba(139, 92, 246, 0.25))`;
+}
+
+function updateQueueBar() {
+  const count = state.queuedFiles.length;
+  if (count === 0) {
+    els.queueBar.classList.add('hidden');
+    return;
+  }
+  const totalSize = state.queuedFiles.reduce((s, f) => s + f.size, 0);
+  els.queueBar.classList.remove('hidden');
+  els.queueTitle.textContent = count === 1
+    ? `${state.queuedFiles[0].name} (${formatBytes(totalSize)})`
+    : `${count} files queued (${formatBytes(totalSize)})`;
+
+  const onlinePeers = [...state.peers.values()];
+  if (onlinePeers.length === 1) {
+    els.queueHint.textContent = `Ready to beam to ${onlinePeers[0].name}`;
+    els.btnQueueSend.textContent = `Send to ${onlinePeers[0].name}`;
+    els.btnQueueSend.classList.remove('hidden');
+  } else if (onlinePeers.length > 1) {
+    els.queueHint.textContent = 'Tap any device on the radar to send';
+    els.btnQueueSend.classList.add('hidden');
+  } else {
+    els.queueHint.textContent = 'Waiting for another device on local Wi-Fi…';
+    els.btnQueueSend.classList.add('hidden');
+  }
+}
+
+function queueFiles(fileList) {
+  const arr = Array.from(fileList || []).filter(Boolean);
+  if (arr.length === 0) return;
+
+  if (state.pendingTargetPeerId) {
+    const target = state.peers.get(state.pendingTargetPeerId);
+    state.pendingTargetPeerId = null;
+    if (target) {
+      sendToPeer(target, arr);
+      return;
+    }
+  }
+
+  state.queuedFiles = [...state.queuedFiles, ...arr];
+  updateQueueBar();
+  ui.toast({
+    title: `${arr.length} ${arr.length === 1 ? 'file' : 'files'} ready`,
+    message: state.peers.size > 0
+      ? 'Tap a device on the radar to start beaming.'
+      : 'Open AirBeam on another device on the same Wi-Fi.',
+    type: 'info',
+    duration: 2800,
+  });
+}
+
+function clearQueue() {
+  state.queuedFiles = [];
+  updateQueueBar();
+}
+
+function sendTextSnippet(peer, text) {
+  if (peer.isDirect) {
+    const ok = directPeer.sendText(text);
+    if (!ok) {
+      ui.toast({ title: 'Peer disconnected', message: 'Re-pair via Direct P2P first.', type: 'error' });
+      return;
+    }
+    addHistory({ kind: 'text', direction: 'send', peerName: peer.name, title: 'Text snippet', text, status: 'completed' });
+    ui.toast({ title: `Sent snippet to ${peer.name}`, message: text.length > 60 ? `${text.slice(0, 57)}…` : text, type: 'success' });
+    return;
+  }
+  const id = `txt_${crypto.randomUUID().slice(0, 12)}`;
+  const ok = signaling.send({ type: 'text-share', id, to: peer.id, text });
+  if (!ok) {
+    ui.toast({ title: 'Disconnected', message: 'Reconnect to local Wi-Fi first.', type: 'error' });
+    return;
+  }
+  addHistory({
+    kind: 'text',
+    direction: 'send',
+    peerName: peer.name,
+    title: 'Text snippet',
+    text,
+    status: 'completed',
+  });
+  ui.toast({
+    title: `Sent snippet to ${peer.name}`,
+    message: text.length > 60 ? `${text.slice(0, 57)}…` : text,
+    type: 'success',
+  });
+}
+
+// Signaling Events
+signaling.on('status', (status) => {
+  els.statusDot.dataset.state = status;
+  if (status === 'online') {
+    els.statusIp.textContent = state.localIp ? `${state.localIp}` : 'LAN Ready';
+  } else if (status === 'connecting') {
+    els.statusIp.textContent = 'Reconnecting…';
+    transferEngine.abortAllForDisconnect();
+    if (state.activeIncomingModal) {
+      state.activeIncomingModal.closeIfOpen();
+      state.activeIncomingModal = null;
+    }
+  } else {
+    els.statusIp.textContent = 'Offline';
+  }
+});
+
+signaling.on('welcome', (msg) => {
+  state.self = msg.self;
+  renderSelf();
+  state.peers.clear();
+  for (const p of msg.peers || []) state.peers.set(p.id, p);
+  radar.setPeers([...state.peers.values()]);
+  updateQueueBar();
+});
+
+signaling.on('self-updated', (msg) => {
+  state.self = msg.self;
+  renderSelf();
+});
+
+signaling.on('peer-joined', (msg) => {
+  state.peers.set(msg.peer.id, msg.peer);
+  radar.addPeer(msg.peer);
+  updateQueueBar();
+  ui.toast({
+    title: `${msg.peer.name} joined`,
+    message: msg.peer.label || 'Nearby on Wi-Fi',
+    type: 'success',
+    duration: 2400,
+  });
+});
+
+signaling.on('peer-updated', (msg) => {
+  state.peers.set(msg.peer.id, msg.peer);
+  radar.updatePeer(msg.peer);
+  updateQueueBar();
+});
+
+signaling.on('peer-left', (msg) => {
+  const peer = state.peers.get(msg.peerId);
+  state.peers.delete(msg.peerId);
+  radar.removePeer(msg.peerId);
+  updateQueueBar();
+  if (peer) {
+    ui.toast({ title: `${peer.name} left`, type: 'warning', duration: 2200 });
+  }
+});
+
+signaling.on('text-share', (msg) => {
+  addHistory({
+    kind: 'text',
+    direction: 'receive',
+    peerName: msg.fromName,
+    title: 'Text snippet',
+    text: msg.text,
+    status: 'completed',
+  });
+  ui.openReceivedTextModal(msg);
+  ui.toast({
+    title: `Text from ${msg.fromName}`,
+    message: msg.text.length > 60 ? `${msg.text.slice(0, 57)}…` : msg.text,
+    type: 'info',
+  });
+});
+
+// UI Interactions
+function openDirectPair() {
+  ui.openDirectPairModal({
+    isConnected: directPeer.isConnected,
+    peerName: directPeer.peer?.name || '',
+    serverUrl: state.customServerUrl,
+    onCreateOffer: () => directPeer.createOffer(state.self),
+    onAcceptOffer: (code) => directPeer.acceptOfferAndCreateAnswer(code, state.self),
+    onApplyAnswer: (code) => directPeer.applyAnswer(code),
+    onDisconnect: () => directPeer.close(),
+    onConnectServer: (url) => {
+      if (!url) return;
+      state.customServerUrl = url;
+      state.staticMode = false;
+      signaling.setServerUrl(url);
+      signaling.connect();
+      ui.toast({ title: 'Connecting to LAN server…', message: url, type: 'info' });
+    },
+  });
+}
+
+function openConnectAction() {
+  if (state.staticMode) openDirectPair();
+  else ui.openQrModal(state.peers.size, state.networkInfo);
+}
+
+const openDeviceEditor = () => {
+  ui.openDeviceModal(state.self, {
+    onSave: (next) => {
+      state.self = { ...state.self, ...next };
+      saveIdentity(next);
+      renderSelf();
+      if (!state.staticMode) signaling.send({ type: 'rename', ...next });
+      ui.toast({ title: 'Identity updated', message: next.name, type: 'success', duration: 2000 });
+    },
+  });
+};
+
+els.btnDevice.addEventListener('click', openDeviceEditor);
+els.selfAvatarBtn.addEventListener('click', openDeviceEditor);
+els.btnQr.addEventListener('click', openConnectAction);
+els.btnEmptyQr.addEventListener('click', openConnectAction);
+els.btnStatus.addEventListener('click', openConnectAction);
+
+const openTextComposer = () => {
+  ui.openSendTextModal({
+    peers: [...state.peers.values()],
+    onSend: sendTextSnippet,
+  });
+};
+els.btnShareText.addEventListener('click', openTextComposer);
+els.btnDockText.addEventListener('click', openTextComposer);
+
+els.btnHistory.addEventListener('click', () => ui.toggleHistory());
+els.btnCloseHistory.addEventListener('click', () => ui.toggleHistory(false));
+els.drawerBackdrop.addEventListener('click', () => ui.toggleHistory(false));
+els.btnClearHistory.addEventListener('click', () => {
+  state.history = [];
+  saveHistory([]);
+  ui.renderHistory([]);
+  ui.toast({ title: 'History cleared', type: 'info', duration: 1800 });
+});
+
+els.btnBrowse.addEventListener('click', () => {
+  state.pendingTargetPeerId = null;
+  els.fileInput.value = '';
+  els.fileInput.click();
+});
+
+els.fileInput.addEventListener('change', (e) => {
+  if (e.target.files?.length) queueFiles(e.target.files);
+});
+
+els.btnQueueClear.addEventListener('click', clearQueue);
+els.btnQueueSend.addEventListener('click', () => {
+  const firstPeer = [...state.peers.values()][0];
+  if (firstPeer && state.queuedFiles.length > 0) {
+    const files = [...state.queuedFiles];
+    clearQueue();
+    sendToPeer(firstPeer, files);
+  }
+});
+
+els.btnHudCancel.addEventListener('click', () => {
+  if (state.activeHudTransferId === 'direct') {
+    directPeer.close();
+    hideHud('direct');
+  } else if (state.activeHudTransferId) {
+    transferEngine.cancelTransfer(state.activeHudTransferId);
+  }
+});
+
+// Keyboard Escape closes drawer / modal
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (ui.activeModalKey && ui.activeModalKey !== 'incoming') {
+      ui.closeModal();
+    } else if (els.historyDrawer.classList.contains('is-open')) {
+      ui.toggleHistory(false);
+    }
+  }
+});
+
+// Full-Viewport Drag-and-Drop Overlay
+let globalDragDepth = 0;
+const hasDragFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+
+function clearDragOverlay() {
+  globalDragDepth = 0;
+  els.dragOverlay.classList.remove('is-active');
+}
+
+window.addEventListener('dragenter', (e) => {
+  if (!hasDragFiles(e)) return;
+  e.preventDefault();
+  globalDragDepth += 1;
+  els.dragOverlay.classList.add('is-active');
+});
+
+window.addEventListener('dragover', (e) => {
+  if (!hasDragFiles(e)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+});
+
+window.addEventListener('dragleave', (e) => {
+  if (!hasDragFiles(e)) return;
+  globalDragDepth = Math.max(0, globalDragDepth - 1);
+  if (globalDragDepth === 0) {
+    els.dragOverlay.classList.remove('is-active');
+  }
+});
+
+window.addEventListener('drop', (e) => {
+  if (!hasDragFiles(e)) return;
+  e.preventDefault();
+  clearDragOverlay();
+  if (e.dataTransfer?.files?.length) {
+    queueFiles(e.dataTransfer.files);
+  }
+});
+
+/* ============== PWA Install Prompt & iOS Hint ============== */
+function updateInstallVisibility() {
+  if (isStandalonePwa() || isInstallDismissed()) {
+    els.btnInstall.classList.add('hidden');
+    return;
+  }
+  if (state.deferredInstallPrompt || isIosSafari()) {
+    els.btnInstall.classList.remove('hidden');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  state.deferredInstallPrompt = e;
+  updateInstallVisibility();
+});
+
+window.addEventListener('appinstalled', () => {
+  state.deferredInstallPrompt = null;
+  els.btnInstall.classList.add('hidden');
+  ui.toast({ title: 'AirBeam installed!', message: 'Launch anytime from your home screen or dock.', type: 'success' });
+});
+
+els.btnInstall.addEventListener('click', async (e) => {
+  if (e.target.closest('#btn-install-dismiss')) return;
+  if (state.deferredInstallPrompt) {
+    state.deferredInstallPrompt.prompt();
+    const choice = await state.deferredInstallPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      els.btnInstall.classList.add('hidden');
+    }
+    state.deferredInstallPrompt = null;
+  } else if (isIosSafari()) {
+    ui.openIosInstallModal();
+  }
+});
+
+els.btnInstallDismiss.addEventListener('click', (e) => {
+  e.stopPropagation();
+  setInstallDismissed(true);
+  els.btnInstall.classList.add('hidden');
+});
+els.btnInstallDismiss.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    e.stopPropagation();
+    setInstallDismissed(true);
+    els.btnInstall.classList.add('hidden');
+  }
+});
+
+/* ============== Service Worker Registration ============== */
+async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (!window.isSecureContext || window.location.protocol === 'file:') {
+    return;
+  }
+  try {
+    const swUrl = state.staticMode ? './sw.js' : '/sw.js';
+    const scope = state.staticMode ? './' : '/';
+    const reg = await navigator.serviceWorker.register(swUrl, { scope, updateViaCache: 'none' });
+    reg.update().catch(() => {});
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          worker.postMessage({ type: 'SKIP_WAITING' });
+        }
+      });
+    });
+  } catch (err) {
+    console.warn('[AirBeam] SW registration skipped:', err?.message);
+  }
+}
+
+/* ============== Startup: Network Info, Share Target, Shortcuts ============== */
+async function fetchLocalIpInfo() {
+  if (state.staticMode) return;
+  try {
+    const resp = await fetch('/api/info', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const info = await resp.json();
+    state.networkInfo = info;
+    state.localIp = info.ip;
+    if (els.statusDot.dataset.state === 'online') {
+      els.statusIp.textContent = info.ip;
+    }
+  } catch {
+    // Ignore when offline (cached shell still boots!)
+  }
+}
+
+async function handleLaunchParams() {
+  const params = new URLSearchParams(window.location.search);
+  const cleanUrl = window.location.pathname || '/';
+
+  if (params.get('shared') === '1') {
+    const payload = await consumeSharedPayload();
+    if (payload) {
+      if (payload.files?.length > 0) {
+        const files = payload.files.map((f) => new File([f.blob], f.name, { type: f.type }));
+        queueFiles(files);
+        ui.toast({
+          title: 'Shared files ready',
+          message: 'Tap a device on the radar to beam them.',
+          type: 'info',
+        });
+      }
+      const sharedText = [payload.title, payload.text, payload.url].filter(Boolean).join('\n');
+      if (sharedText && !payload.files?.length) {
+        setTimeout(() => {
+          ui.openSendTextModal({
+            peers: [...state.peers.values()],
+            initialText: sharedText,
+            onSend: sendTextSnippet,
+          });
+        }, 450);
+      }
+    }
+    if (window.location.protocol !== 'file:') history.replaceState({}, '', cleanUrl);
+    return;
+  }
+
+  const action = params.get('action');
+  if (action === 'qr') {
+    openConnectAction();
+    if (window.location.protocol !== 'file:') history.replaceState({}, '', cleanUrl);
+  } else if (action === 'text') {
+    setTimeout(openTextComposer, 350);
+    if (window.location.protocol !== 'file:') history.replaceState({}, '', cleanUrl);
+  } else if (action === 'send') {
+    if (window.location.protocol !== 'file:') history.replaceState({}, '', cleanUrl);
+  }
+}
+
+function initStaticMode() {
+  const saved = loadSavedIdentity();
+  const isPhone = /iphone|ipod|android.*mobile/i.test(navigator.userAgent);
+  const isTablet = /ipad|tablet/i.test(navigator.userAgent);
+  state.self = {
+    id: getOrCreateTabPeerId(),
+    name: saved?.name || randomFunName(),
+    color: saved?.color || AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+    deviceType: saved?.deviceType || (isTablet ? 'tablet' : isPhone ? 'phone' : 'laptop'),
+  };
+  saveIdentity(state.self);
+  renderSelf();
+  els.statusDot.dataset.state = 'online';
+  els.statusIp.textContent = 'Direct P2P';
+  const emptyText = document.getElementById('radar-empty-text');
+  if (emptyText) emptyText.textContent = 'Direct P2P mode — pair two devices with a zero-server code.';
+  els.btnEmptyQr.textContent = 'Pair Device';
+}
+
+// Boot
+ui.renderHistory(state.history);
+updateInstallVisibility();
+registerServiceWorker();
+if (state.staticMode) {
+  initStaticMode();
+} else {
+  renderSelf();
+  fetchLocalIpInfo();
+  signaling.connect();
+}
+handleLaunchParams();
+
+
+})();
+</script>
+</body>
+</html>
