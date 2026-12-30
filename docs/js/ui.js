@@ -348,10 +348,10 @@ export class UIController {
               <button id="btn-dp-refresh" class="btn btn--glass btn--sm" type="button" title="Reset pairing and generate a fresh QR code">&#8635; Refresh</button>
             </div>
             <div id="dp-offer-qr-wrap" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-              <canvas id="dp-offer-qr" style="width:min(320px,82vw);height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Pairing QR code"></canvas>
+              <canvas id="dp-offer-qr" style="width:min(420px,92vw);max-width:100%;height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Pairing QR code"></canvas>
               <div class="modal__subtitle" style="text-align:center;">Other device: open AirBeam &rarr; Pair Device &rarr; <strong>Scan QR</strong>, and point the camera here. Keep screens bright and close.</div>
             </div>
-            <textarea id="dp-offer-out" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" readonly placeholder="Your pairing code (AB1:...) will also appear here if you prefer copy-paste."></textarea>
+            <textarea id="dp-offer-out" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" readonly placeholder="Your pairing code (AB2:...) will also appear here if you prefer copy-paste."></textarea>
             <button id="btn-dp-copy-offer" class="btn btn--glass btn--sm" type="button" disabled>Copy Code Instead</button>
           </div>
 
@@ -363,7 +363,7 @@ export class UIController {
               <div id="dp-scan-status" class="modal__subtitle" style="text-align:center;">Point the camera at the other device's QR code&hellip;</div>
               <button id="btn-dp-scan-stop" class="btn btn--glass btn--sm" type="button">Stop Scanning</button>
             </div>
-            <textarea id="dp-remote-in" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" placeholder="Or paste AB1:... code from the other device here"></textarea>
+            <textarea id="dp-remote-in" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" placeholder="Or paste AB2:... code from the other device here"></textarea>
             <div class="input-row">
               <button id="btn-dp-accept" class="btn btn--glass btn--sm" type="button" style="flex:1;">Join &amp; Make Reply</button>
               <button id="btn-dp-apply" class="btn btn--primary btn--sm" type="button" style="flex:1;">Finish Pairing</button>
@@ -372,7 +372,7 @@ export class UIController {
 
           <div id="dp-reply-wrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
             <label class="field-label" style="margin:0;text-align:center;">Step 3 — Show this reply QR back to the first device:</label>
-            <canvas id="dp-reply-qr" style="width:min(320px,82vw);height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Reply QR code"></canvas>
+            <canvas id="dp-reply-qr" style="width:min(420px,92vw);max-width:100%;height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Reply QR code"></canvas>
             <div class="modal__subtitle" style="text-align:center;">First device: tap <strong>Scan QR</strong> and scan this. Pairing completes automatically.</div>
             <textarea id="dp-reply-out" class="text-area" style="min-height:48px;width:100%;font-family:var(--font-mono);font-size:0.7rem;" readonly></textarea>
             <button id="btn-dp-copy-reply" class="btn btn--primary btn--sm" type="button">Copy Reply Code Instead</button>

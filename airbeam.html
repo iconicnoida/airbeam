@@ -3801,22 +3801,252 @@ const DIRECT_CHUNK_SIZE = 64 * 1024;
 const MAX_BUFFERED = 4 * 1024 * 1024;
 const LOW_THRESHOLD = 512 * 1024;
 
-function encodeSignal(obj) {
-  const json = JSON.stringify(obj);
-  const bytes = new TextEncoder().encode(json);
+/* ---- Pairing code codec -------------------------------------------------
+ * AB2 (current): compact binary of only the essential SDP fields
+ * (ice-ufrag/pwd, DTLS fingerprint as 32 raw bytes, setup, max-message-size,
+ * candidates with binary addresses) + peer name/color/type. A typical iOS
+ * offer is ~170 chars vs ~1000 for AB1, so the QR drops from ~105 modules
+ * (unscannable off a phone screen) to ~45. SDP is rebuilt from a template.
+ * AB1 (legacy): base64url JSON with full SDP. Still accepted on decode. */
+
+const AB2_SETUP = ['actpass', 'active', 'passive'];
+const AB2_DEVICE_TYPES = ['phone', 'tablet', 'laptop', 'desktop', 'tv', 'router', 'device'];
+const AB2_CAND_TYPES = ['host', 'srflx', 'prflx', 'relay'];
+const AB2_TCP_TYPES = ['', 'active', 'passive', 'so'];
+
+function ab2B64UrlEncode(bytes) {
   let bin = '';
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return 'AB1:' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function decodeSignal(code) {
-  const cleaned = String(code || '').trim().replace(/^AB1:/, '').replace(/-/g, '+').replace(/_/g, '/');
+function ab2B64UrlDecode(text) {
+  const cleaned = String(text || '').replace(/-/g, '+').replace(/_/g, '/');
   const padded = cleaned + '='.repeat((4 - (cleaned.length % 4)) % 4);
   const bin = atob(padded);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return JSON.parse(new TextDecoder().decode(bytes));
+  return bytes;
 }
+
+function ab2ParseIpv4(addr) {
+  const parts = String(addr).split('.');
+  if (parts.length !== 4) return null;
+  const out = [];
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part) || Number(part) > 255) return null;
+    out.push(Number(part));
+  }
+  return out;
+}
+
+function ab2ParseIpv6(addr) {
+  let text = String(addr).toLowerCase();
+  if (text.includes('.')) { /* ipv4-mapped tail */
+    const idx = text.lastIndexOf(':');
+    const v4 = ab2ParseIpv4(text.slice(idx + 1));
+    if (!v4) return null;
+    text = text.slice(0, idx + 1) + ((v4[0] << 8) | v4[1]).toString(16) + ':' + ((v4[2] << 8) | v4[3]).toString(16);
+  }
+  const halves = text.split('::');
+  if (halves.length > 2) return null;
+  const parseSide = (side) => (side === '' ? [] : side.split(':').map((g) => (/^[0-9a-f]{1,4}$/.test(g) ? parseInt(g, 16) : NaN)));
+  const head = parseSide(halves[0]);
+  const tail = halves.length === 2 ? parseSide(halves[1]) : [];
+  if (head.includes(NaN) || tail.includes(NaN)) return null;
+  const groups = halves.length === 2
+    ? [...head, ...Array(8 - head.length - tail.length).fill(0), ...tail]
+    : head;
+  if (groups.length !== 8 || groups.some((g) => g < 0 || g > 0xffff)) return null;
+  const out = [];
+  for (const g of groups) out.push(g >> 8, g & 0xff);
+  return out;
+}
+
+function ab2FormatIpv6(bytes) {
+  const groups = [];
+  for (let i = 0; i < 16; i += 2) groups.push(((bytes[i] << 8) | bytes[i + 1]).toString(16));
+  return groups.join(':');
+}
+
+/* Parse one a=candidate line into a compact record, or null if unusable. */
+function ab2ParseCandidate(line) {
+  const m = line.match(/^a=candidate:\S+ (\d+) (udp|tcp) (\d+) (\S+) (\d+) typ (\w+)(.*)$/i);
+  if (!m) return null;
+  const [, component, proto, , addr, port, candType, rest] = m;
+  if (component !== '1') return null; /* datachannel is component 1 only */
+  const tcpType = (rest.match(/tcptype (\w+)/i) || [])[1]?.toLowerCase() || '';
+  let addrKind; let addrBytes = null; let addrText = null;
+  const uuid = addr.match(/^([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})\.local$/i);
+  if (uuid) {
+    addrKind = 1;
+    const hex = uuid.slice(1).join('');
+    addrBytes = [];
+    for (let i = 0; i < 32; i += 2) addrBytes.push(parseInt(hex.slice(i, i + 2), 16));
+  } else if (ab2ParseIpv4(addr)) {
+    addrKind = 0; addrBytes = ab2ParseIpv4(addr);
+  } else if (addr.includes(':') && ab2ParseIpv6(addr)) {
+    addrKind = 2; addrBytes = ab2ParseIpv6(addr);
+  } else if (/^[A-Za-z0-9.-]+$/.test(addr) && addr.length <= 63) {
+    addrKind = 3; addrText = addr;
+  } else return null;
+  return {
+    addrKind, addrBytes, addrText,
+    proto: proto.toLowerCase(),
+    port: Number(port),
+    candType: AB2_CAND_TYPES.includes(candType.toLowerCase()) ? candType.toLowerCase() : 'host',
+    tcpType: AB2_TCP_TYPES.includes(tcpType) ? tcpType : '',
+    rawAddr: addr,
+  };
+}
+
+function encodeDirectSignal(obj) {
+  try {
+    return ab2EncodeSignal(obj);
+  } catch {
+    /* Fall back to legacy full-SDP code if anything is non-standard. */
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    return 'AB1:' + ab2B64UrlEncode(bytes);
+  }
+}
+
+function ab2EncodeSignal(obj) {
+  const sdp = String(obj.sdp || '');
+  const grab = (re) => (sdp.match(re) || [])[1];
+  const ufrag = grab(/a=ice-ufrag:(\S+)/);
+  const pwd = grab(/a=ice-pwd:(\S+)/);
+  const fpHex = grab(/a=fingerprint:sha-256 ([0-9A-Fa-f:]+)/);
+  const setup = (grab(/a=setup:(\w+)/) || (obj.k === 'offer' ? 'actpass' : 'active')).toLowerCase();
+  const maxMsg = Number(grab(/a=max-message-size:(\d+)/) || 0);
+  if (!ufrag || !pwd || !fpHex || ufrag.length > 32 || pwd.length > 64) throw new Error('non-standard sdp');
+  const fpBytes = fpHex.split(':').map((h) => parseInt(h, 16));
+  if (fpBytes.length !== 32 || fpBytes.some((b) => Number.isNaN(b))) throw new Error('bad fingerprint');
+
+  let candidates = sdp.split(/\r?\n/).filter((l) => l.startsWith('a=candidate:'))
+    .map(ab2ParseCandidate).filter(Boolean);
+  /* Same-Wi-Fi only: UDP host candidates are what connect. Drop TCP dupes
+   * when UDP exists, dedupe, prefer IPv4/mDNS, cap count to keep QR small. */
+  if (candidates.some((c) => c.proto === 'udp')) candidates = candidates.filter((c) => c.proto === 'udp');
+  const seen = new Set();
+  candidates = candidates.filter((c) => {
+    const key = `${c.rawAddr}:${c.port}:${c.proto}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const rank = (c) => (c.addrKind === 0 ? 0 : c.addrKind === 1 ? 1 : c.addrKind === 2 ? 3 : 2);
+  candidates.sort((a, b) => rank(a) - rank(b));
+  candidates = candidates.slice(0, 6);
+  if (!candidates.length) throw new Error('no candidates');
+
+  const out = [];
+  const pushStr = (s) => { const b = new TextEncoder().encode(s); out.push(b.length, ...b); };
+  out.push(0x20 | (obj.k === 'answer' ? 1 : 0) | (Math.max(0, AB2_SETUP.indexOf(setup)) << 2));
+  pushStr(ufrag);
+  pushStr(pwd);
+  out.push(...fpBytes);
+  let v = maxMsg;
+  do { let b = v % 128; v = Math.floor(v / 128); if (v) b |= 0x80; out.push(b); } while (v);
+  const peer = obj.p || {};
+  pushStr(String(peer.name || 'Direct Peer').slice(0, 24));
+  const color = String(peer.color || '').match(/^#([0-9a-f]{6})$/i);
+  const colorNum = color ? parseInt(color[1], 16) : 0x8b5cf6;
+  out.push((colorNum >> 16) & 0xff, (colorNum >> 8) & 0xff, colorNum & 0xff);
+  out.push(Math.max(0, AB2_DEVICE_TYPES.indexOf(peer.deviceType)));
+  out.push(candidates.length);
+  for (const c of candidates) {
+    out.push(
+      c.addrKind
+      | (c.proto === 'tcp' ? 4 : 0)
+      | (AB2_CAND_TYPES.indexOf(c.candType) << 3)
+      | (AB2_TCP_TYPES.indexOf(c.tcpType) << 5),
+    );
+    if (c.addrKind === 3) pushStr(c.addrText);
+    else out.push(...c.addrBytes);
+    out.push((c.port >> 8) & 0xff, c.port & 0xff);
+  }
+  return 'AB2:' + ab2B64UrlEncode(new Uint8Array(out));
+}
+
+function ab2DecodeSignal(bytes) {
+  let pos = 0;
+  const take = (n) => { const s = bytes.slice(pos, pos + n); if (s.length !== n) throw new Error('truncated'); pos += n; return s; };
+  const takeStr = () => new TextDecoder().decode(take(take(1)[0]));
+  const header = take(1)[0];
+  const kind = (header & 1) ? 'answer' : 'offer';
+  const setup = AB2_SETUP[(header >> 2) & 3] || 'actpass';
+  const ufrag = takeStr();
+  const pwd = takeStr();
+  const fp = [...take(32)].map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(':');
+  let maxMsg = 0; let shift = 0; let byte;
+  do { byte = take(1)[0]; maxMsg += (byte & 0x7f) * (2 ** shift); shift += 7; } while (byte & 0x80);
+  const name = takeStr();
+  const colorBytes = take(3);
+  const color = '#' + [...colorBytes].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const deviceType = AB2_DEVICE_TYPES[take(1)[0]] || 'phone';
+  const candCount = take(1)[0];
+  const candLines = [];
+  for (let i = 0; i < candCount; i++) {
+    const flags = take(1)[0];
+    const addrKind = flags & 3;
+    const proto = (flags & 4) ? 'tcp' : 'udp';
+    const candType = AB2_CAND_TYPES[(flags >> 3) & 3];
+    const tcpType = AB2_TCP_TYPES[(flags >> 5) & 3];
+    let addr;
+    if (addrKind === 0) addr = [...take(4)].join('.');
+    else if (addrKind === 1) {
+      const hex = [...take(16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      addr = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}.local`;
+    } else if (addrKind === 2) addr = ab2FormatIpv6(take(16));
+    else addr = takeStr();
+    const portBytes = take(2);
+    const port = (portBytes[0] << 8) | portBytes[1];
+    const typePref = { host: 126, prflx: 110, srflx: 100, relay: 0 }[candType];
+    const priority = (typePref * 16777216) + ((65535 - i * 256) * 256) + 255;
+    candLines.push(
+      `a=candidate:${i + 1} 1 ${proto} ${priority} ${addr} ${port} typ ${candType}`
+      + (proto === 'tcp' && tcpType ? ` tcptype ${tcpType}` : '')
+      + ' generation 0 network-cost 999',
+    );
+  }
+  const sdp = [
+    'v=0',
+    `o=- ${Date.now()} 2 IN IP4 127.0.0.1`,
+    's=-',
+    't=0 0',
+    'a=group:BUNDLE 0',
+    'a=extmap-allow-mixed',
+    'a=msid-semantic: WMS',
+    'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
+    'c=IN IP4 0.0.0.0',
+    ...candLines,
+    `a=ice-ufrag:${ufrag}`,
+    `a=ice-pwd:${pwd}`,
+    'a=ice-options:trickle',
+    `a=fingerprint:sha-256 ${fp}`,
+    `a=setup:${setup}`,
+    'a=mid:0',
+    'a=sctp-port:5000',
+    ...(maxMsg ? [`a=max-message-size:${maxMsg}`] : []),
+    '',
+  ].join('\r\n');
+  return {
+    k: kind,
+    t: kind,
+    sdp,
+    p: { id: `ab2_${ufrag}`, name, color, deviceType },
+  };
+}
+
+function decodeDirectSignal(code) {
+  const text = String(code || '').trim();
+  if (text.startsWith('AB2:')) return ab2DecodeSignal(ab2B64UrlDecode(text.slice(4)));
+  const cleaned = text.replace(/^AB1:/, '');
+  return JSON.parse(new TextDecoder().decode(ab2B64UrlDecode(cleaned)));
+}
+
+const encodeSignal = encodeDirectSignal;
+const decodeSignal = decodeDirectSignal;
 
 function waitForIceComplete(pc, timeoutMs = 4500) {
   if (pc.iceGatheringState === 'complete') return Promise.resolve();
@@ -3902,7 +4132,7 @@ class DirectPeerSession {
   async acceptOfferAndCreateAnswer(offerCode, selfInfo) {
     const parsed = decodeSignal(offerCode);
     if (!parsed || parsed.k !== 'offer' || !parsed.sdp) {
-      throw new Error('Invalid pairing code. Copy the full code starting with AB1:');
+      throw new Error('Invalid pairing code. Copy the full code starting with AB2:');
     }
     this.close();
     const pc = new RTCPeerConnection({ iceServers: [] });
@@ -3944,7 +4174,7 @@ class DirectPeerSession {
     if (!this.pc) throw new Error('Create a pairing code first.');
     const parsed = decodeSignal(answerCode);
     if (!parsed || parsed.k !== 'answer' || !parsed.sdp) {
-      throw new Error('Invalid reply code. Copy the full code starting with AB1:');
+      throw new Error('Invalid reply code. Copy the full code starting with AB2:');
     }
     this.peer = {
       id: `direct_${parsed.p?.id || 'peer'}`,
@@ -4139,15 +4369,16 @@ const jsQrDecoder = (typeof self !== 'undefined' && self.jsQR) || null;
  */
 
 /* Draw `text` as a QR code onto a canvas. Error-correction level L keeps the
- * module count lowest for the long (~1k char) AB1 codes, which matters for
- * camera scanning a dense code off another screen. Returns module count. */
+ * module count lowest; AB2 codes are short (~170 chars, ~45 modules) so the
+ * QR stays coarse and easily scannable off another screen. Big quiet zone +
+ * pure black on white for maximum contrast. Returns module count. */
 function renderPairQrCanvas(canvas, text) {
   const qr = qrCodeFactory(0, 'L');
   qr.addData(String(text), 'Byte');
   qr.make();
   const count = qr.getModuleCount();
   const quiet = 4;
-  const scale = 6;
+  const scale = 10;
   const size = (count + quiet * 2) * scale;
   canvas.width = size;
   canvas.height = size;
@@ -4169,7 +4400,14 @@ function renderPairQrCanvas(canvas, text) {
  * scanned code can drive the right next step automatically. */
 function pairCodeKind(code) {
   try {
-    const cleaned = String(code || '').trim().replace(/^AB1:/, '').replace(/-/g, '+').replace(/_/g, '/');
+    const text = String(code || '').trim();
+    if (text.startsWith('AB2:')) {
+      const cleaned = text.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+      const padded = cleaned + '='.repeat((4 - (cleaned.length % 4)) % 4);
+      const firstByte = atob(padded).charCodeAt(0);
+      return (firstByte & 1) ? 'answer' : 'offer';
+    }
+    const cleaned = text.replace(/^AB1:/, '').replace(/-/g, '+').replace(/_/g, '/');
     const padded = cleaned + '='.repeat((4 - (cleaned.length % 4)) % 4);
     const parsed = JSON.parse(atob(padded));
     return parsed && (parsed.k === 'offer' || parsed.k === 'answer') ? parsed.k : null;
@@ -4180,12 +4418,12 @@ function pairCodeKind(code) {
 
 function extractPairCode(raw) {
   const text = String(raw || '').trim();
-  const match = text.match(/AB1:[A-Za-z0-9_-]+/);
+  const match = text.match(/AB[12]:[A-Za-z0-9_-]+/);
   return match ? match[0] : null;
 }
 
 /* Camera QR scanner bound to a <video> element.
- * onCode(code) fires once with the extracted AB1:... code, then scanning stops.
+ * onCode(code) fires once with the extracted AB2:/AB1: code, then scanning stops.
  * onError(message) fires for permission/camera failures. */
 class PairQrScanner {
   constructor(videoEl, { onCode, onError } = {}) {
@@ -4197,6 +4435,7 @@ class PairQrScanner {
     this.detector = null;
     this.stopped = true;
     this.frameCanvas = document.createElement('canvas');
+    this.frameCount = 0;
   }
 
   get isRunning() {
@@ -4205,7 +4444,7 @@ class PairQrScanner {
 
   async start() {
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error('Camera is not available in this browser. Paste the AB1 code instead.');
+      throw new Error('Camera is not available in this browser. Paste the pairing code instead.');
     }
     this.stopped = false;
     try {
@@ -4222,7 +4461,7 @@ class PairQrScanner {
       if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
         throw new Error('Camera permission denied. Allow camera access, or paste the AB1 code instead.');
       }
-      throw new Error('Could not open the camera. Paste the AB1 code instead.');
+      throw new Error('Could not open the camera. Paste the pairing code instead.');
     }
     if (this.stopped) { this.releaseStream(); return; }
     this.video.srcObject = this.stream;
@@ -4240,7 +4479,7 @@ class PairQrScanner {
     }
     if (!this.detector && !jsQrDecoder) {
       this.stop();
-      throw new Error('QR scanning is not supported in this browser. Paste the AB1 code instead.');
+      throw new Error('QR scanning is not supported in this browser. Paste the pairing code instead.');
     }
     this.scheduleFrame(60);
   }
@@ -4277,18 +4516,25 @@ class PairQrScanner {
     const vw = this.video.videoWidth;
     const vh = this.video.videoHeight;
     if (!vw || !vh || this.video.readyState < 2) return null;
-    /* Center square crop at full resolution: AB1 QR codes are dense
-     * (~110 modules), so downscaling would make them undecodable. */
-    const side = Math.min(vw, vh);
+    this.frameCount += 1;
+    /* Alternate strategies each frame: full center crop, tighter center
+     * crop (QR fills frame), and inverted attempt — screens glare and
+     * moire, so trying harder beats one fixed crop. */
+    const strategy = this.frameCount % 3;
+    const fullSide = Math.min(vw, vh);
+    const side = strategy === 1 ? Math.floor(fullSide * 0.72) : fullSide;
     const sx = Math.floor((vw - side) / 2);
     const sy = Math.floor((vh - side) / 2);
     const canvas = this.frameCanvas;
     canvas.width = side;
     canvas.height = side;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.video, sx, sy, side, side, 0, 0, side, side);
     const image = ctx.getImageData(0, 0, side, side);
-    const result = jsQrDecoder(image.data, side, side, { inversionAttempts: 'dontInvert' });
+    const result = jsQrDecoder(image.data, side, side, {
+      inversionAttempts: strategy === 2 ? 'attemptBoth' : 'dontInvert',
+    });
     return result ? extractPairCode(result.data) : null;
   }
 
@@ -5124,10 +5370,10 @@ class UIController {
               <button id="btn-dp-refresh" class="btn btn--glass btn--sm" type="button" title="Reset pairing and generate a fresh QR code">&#8635; Refresh</button>
             </div>
             <div id="dp-offer-qr-wrap" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-              <canvas id="dp-offer-qr" style="width:min(320px,82vw);height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Pairing QR code"></canvas>
+              <canvas id="dp-offer-qr" style="width:min(420px,92vw);max-width:100%;height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Pairing QR code"></canvas>
               <div class="modal__subtitle" style="text-align:center;">Other device: open AirBeam &rarr; Pair Device &rarr; <strong>Scan QR</strong>, and point the camera here. Keep screens bright and close.</div>
             </div>
-            <textarea id="dp-offer-out" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" readonly placeholder="Your pairing code (AB1:...) will also appear here if you prefer copy-paste."></textarea>
+            <textarea id="dp-offer-out" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" readonly placeholder="Your pairing code (AB2:...) will also appear here if you prefer copy-paste."></textarea>
             <button id="btn-dp-copy-offer" class="btn btn--glass btn--sm" type="button" disabled>Copy Code Instead</button>
           </div>
 
@@ -5139,7 +5385,7 @@ class UIController {
               <div id="dp-scan-status" class="modal__subtitle" style="text-align:center;">Point the camera at the other device's QR code&hellip;</div>
               <button id="btn-dp-scan-stop" class="btn btn--glass btn--sm" type="button">Stop Scanning</button>
             </div>
-            <textarea id="dp-remote-in" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" placeholder="Or paste AB1:... code from the other device here"></textarea>
+            <textarea id="dp-remote-in" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" placeholder="Or paste AB2:... code from the other device here"></textarea>
             <div class="input-row">
               <button id="btn-dp-accept" class="btn btn--glass btn--sm" type="button" style="flex:1;">Join &amp; Make Reply</button>
               <button id="btn-dp-apply" class="btn btn--primary btn--sm" type="button" style="flex:1;">Finish Pairing</button>
@@ -5148,7 +5394,7 @@ class UIController {
 
           <div id="dp-reply-wrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
             <label class="field-label" style="margin:0;text-align:center;">Step 3 — Show this reply QR back to the first device:</label>
-            <canvas id="dp-reply-qr" style="width:min(320px,82vw);height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Reply QR code"></canvas>
+            <canvas id="dp-reply-qr" style="width:min(420px,92vw);max-width:100%;height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Reply QR code"></canvas>
             <div class="modal__subtitle" style="text-align:center;">First device: tap <strong>Scan QR</strong> and scan this. Pairing completes automatically.</div>
             <textarea id="dp-reply-out" class="text-area" style="min-height:48px;width:100%;font-family:var(--font-mono);font-size:0.7rem;" readonly></textarea>
             <button id="btn-dp-copy-reply" class="btn btn--primary btn--sm" type="button">Copy Reply Code Instead</button>

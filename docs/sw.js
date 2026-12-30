@@ -1,5 +1,5 @@
 /* AirBeam Service Worker — Offline-First App Shell + Share Target + Streaming Downloads */
-const CACHE_NAME = 'airbeam-pages-v3';
+const CACHE_NAME = 'airbeam-pages-v4';
 
 const APP_SHELL_ASSETS = [
   './',

@@ -50,7 +50,7 @@ fs.writeFileSync(docsManifestPath, JSON.stringify(manifest, null, 2) + '\n', 'ut
 const docsSwPath = path.join(DOCS_DIR, 'sw.js');
 let docsSw = fs.readFileSync(docsSwPath, 'utf8');
 docsSw = docsSw
-  .replace(/const CACHE_NAME = 'airbeam-shell-v\d+';/, "const CACHE_NAME = 'airbeam-pages-v3';")
+  .replace(/const CACHE_NAME = 'airbeam-shell-v\d+';/, "const CACHE_NAME = 'airbeam-pages-v4';")
   .replace(/'\/((?:css|js|icons|fonts)\/[^']+|index\.html|manifest\.json)'/g, "'./$1'")
   .replace("  '/',", "  './',")
   .replace("'/js/utils.js',", "'./js/utils.js',\n  './js/directPair.js',")
