@@ -639,15 +639,17 @@ signaling.on('text-share', (msg) => {
 });
 
 // UI Interactions
-function openDirectPair() {
+function openDirectPair(autoOffer = false) {
   ui.openDirectPairModal({
     isConnected: directPeer.isConnected,
     peerName: directPeer.peer?.name || '',
     serverUrl: state.customServerUrl,
+    autoOffer: autoOffer && !directPeer.isConnected,
     onCreateOffer: () => directPeer.createOffer(state.self),
     onAcceptOffer: (code) => directPeer.acceptOfferAndCreateAnswer(code, state.self),
     onApplyAnswer: (code) => directPeer.applyAnswer(code),
     onDisconnect: () => directPeer.close(),
+    onResetPairing: () => directPeer.close(),
     onConnectServer: (url) => {
       if (!url) return;
       state.customServerUrl = url;
@@ -694,7 +696,20 @@ els.filterAll.addEventListener('click', () => setRadarFilter('all'));
 els.filterReady.addEventListener('click', () => setRadarFilter('ready'));
 
 els.btnRescan.addEventListener('click', async () => {
-  if (state.staticMode) return;
+  if (state.staticMode) {
+    /* Direct P2P Refresh: reset pairing and show a fresh QR code.
+     * (Wi-Fi device discovery needs the local server; browsers cannot scan Wi-Fi.) */
+    if (directPeer.isConnected) {
+      openDirectPair();
+      return;
+    }
+    directPeer.close();
+    els.btnRescan.classList.add('is-scanning');
+    setTimeout(() => els.btnRescan.classList.remove('is-scanning'), 900);
+    ui.toast({ title: 'Pairing refreshed', message: 'Fresh QR code ready — other device taps Scan QR.', type: 'info', duration: 2200 });
+    openDirectPair(true);
+    return;
+  }
   state.scanStatus.scanning = true;
   els.btnRescan.classList.add('is-scanning');
   els.countsWifiDot.dataset.state = 'connecting';
@@ -964,7 +979,13 @@ function initStaticMode() {
   els.statusDot.dataset.state = 'online';
   els.statusIp.textContent = 'Direct P2P';
   els.networkCountsPill.classList.add('hidden');
-  els.btnRescan.classList.add('hidden');
+  /* Keep a clearly labelled Refresh button in Direct P2P mode: it resets
+   * pairing and regenerates the QR code. */
+  els.btnRescan.classList.remove('hidden');
+  els.btnRescan.classList.add('has-label');
+  els.btnRescan.title = 'Refresh pairing — generate a fresh QR code';
+  els.btnRescan.setAttribute('aria-label', 'Refresh pairing and generate a fresh QR code');
+  els.btnRescan.innerHTML = `${icons.rescan()}<span class="rescan-label">Refresh</span>`;
   els.radarFilter.classList.add('hidden');
   radar.setStaticMode(true);
 }

@@ -1,4 +1,5 @@
 import { deviceIcon, icons } from './icons.js';
+import { renderPairQrCanvas, pairCodeKind, extractPairCode, PairQrScanner } from './qrPair.js';
 import {
   AVATAR_COLORS,
   copyToClipboard,
@@ -127,6 +128,8 @@ export class UIController {
 
   /* ============== Modal Core ============== */
   closeModal() {
+    this.activePairScanner?.stop();
+    this.activePairScanner = null;
     this.modalRoot.innerHTML = '';
     this.activeModalKey = null;
   }
@@ -323,12 +326,13 @@ export class UIController {
   }
 
   /* ============== Serverless Direct P2P Pairing Modal ============== */
-  openDirectPairModal({ isConnected = false, peerName = '', serverUrl = '', onCreateOffer, onAcceptOffer, onApplyAnswer, onDisconnect, onConnectServer }) {
+  openDirectPairModal({ isConnected = false, peerName = '', serverUrl = '', autoOffer = false, onCreateOffer, onAcceptOffer, onApplyAnswer, onDisconnect, onResetPairing, onConnectServer }) {
+    let pairScanner = null;
     const { backdrop, close } = this.openModal('direct-pair', `
       <div class="modal__header">
         <div>
           <h2 class="modal__title">Direct P2P Pair</h2>
-          <div class="modal__subtitle">Zero-cloud Wi-Fi pairing without a signaling server</div>
+          <div class="modal__subtitle">Scan each other's QR codes — no typing, zero cloud</div>
         </div>
         <button class="icon-close js-modal-close" type="button" aria-label="Close">${icons.close()}</button>
       </div>
@@ -338,27 +342,40 @@ export class UIController {
           <button id="btn-dp-disconnect" class="btn btn--danger btn--sm" type="button">Disconnect Peer</button>
         ` : `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <label class="field-label" style="margin:0;">1. Sender: Create Pairing Code</label>
+            <label class="field-label" style="margin:0;">Step 1 — Show this QR to the other device</label>
             <div class="input-row">
-              <button id="btn-dp-offer" class="btn btn--primary btn--sm" type="button" style="flex:1;">Generate Code</button>
-              <button id="btn-dp-copy-offer" class="btn btn--glass btn--sm" type="button" disabled>Copy</button>
+              <button id="btn-dp-offer" class="btn btn--primary btn--sm" type="button" style="flex:1;">Show My QR Code</button>
+              <button id="btn-dp-refresh" class="btn btn--glass btn--sm" type="button" title="Reset pairing and generate a fresh QR code">&#8635; Refresh</button>
             </div>
-            <textarea id="dp-offer-out" class="text-area" style="min-height:62px;font-family:var(--font-mono);font-size:0.7rem;" readonly placeholder="Your offer code (AB1:...) will appear here — send it to the other device."></textarea>
+            <div id="dp-offer-qr-wrap" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <canvas id="dp-offer-qr" style="width:min(320px,82vw);height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Pairing QR code"></canvas>
+              <div class="modal__subtitle" style="text-align:center;">Other device: open AirBeam &rarr; Pair Device &rarr; <strong>Scan QR</strong>, and point the camera here. Keep screens bright and close.</div>
+            </div>
+            <textarea id="dp-offer-out" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" readonly placeholder="Your pairing code (AB1:...) will also appear here if you prefer copy-paste."></textarea>
+            <button id="btn-dp-copy-offer" class="btn btn--glass btn--sm" type="button" disabled>Copy Code Instead</button>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <label class="field-label" for="dp-remote-in" style="margin:0;">2. Receiver (paste offer) or Sender (paste reply)</label>
-            <textarea id="dp-remote-in" class="text-area" style="min-height:62px;font-family:var(--font-mono);font-size:0.7rem;" placeholder="Paste AB1:... code from the other device here"></textarea>
+            <label class="field-label" for="dp-remote-in" style="margin:0;">Step 2 — Scan the other device's QR</label>
+            <button id="btn-dp-scan" class="btn btn--primary btn--sm" type="button">&#128247; Scan QR Code</button>
+            <div id="dp-scan-wrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+              <video id="dp-scan-video" playsinline muted style="width:100%;max-height:320px;object-fit:cover;border-radius:16px;background:#000;"></video>
+              <div id="dp-scan-status" class="modal__subtitle" style="text-align:center;">Point the camera at the other device's QR code&hellip;</div>
+              <button id="btn-dp-scan-stop" class="btn btn--glass btn--sm" type="button">Stop Scanning</button>
+            </div>
+            <textarea id="dp-remote-in" class="text-area" style="min-height:48px;font-family:var(--font-mono);font-size:0.7rem;" placeholder="Or paste AB1:... code from the other device here"></textarea>
             <div class="input-row">
               <button id="btn-dp-accept" class="btn btn--glass btn--sm" type="button" style="flex:1;">Join &amp; Make Reply</button>
               <button id="btn-dp-apply" class="btn btn--primary btn--sm" type="button" style="flex:1;">Finish Pairing</button>
             </div>
           </div>
 
-          <div id="dp-reply-wrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
-            <label class="field-label" style="margin:0;">Send this Reply Code back to Step 2 on the first device:</label>
-            <textarea id="dp-reply-out" class="text-area" style="min-height:62px;font-family:var(--font-mono);font-size:0.7rem;" readonly></textarea>
-            <button id="btn-dp-copy-reply" class="btn btn--primary btn--sm" type="button">Copy Reply Code</button>
+          <div id="dp-reply-wrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+            <label class="field-label" style="margin:0;text-align:center;">Step 3 — Show this reply QR back to the first device:</label>
+            <canvas id="dp-reply-qr" style="width:min(320px,82vw);height:auto;border-radius:16px;background:#FFFFFF;image-rendering:pixelated;" aria-label="Reply QR code"></canvas>
+            <div class="modal__subtitle" style="text-align:center;">First device: tap <strong>Scan QR</strong> and scan this. Pairing completes automatically.</div>
+            <textarea id="dp-reply-out" class="text-area" style="min-height:48px;width:100%;font-family:var(--font-mono);font-size:0.7rem;" readonly></textarea>
+            <button id="btn-dp-copy-reply" class="btn btn--primary btn--sm" type="button">Copy Reply Code Instead</button>
           </div>
         `}
 
@@ -374,46 +391,156 @@ export class UIController {
       <div class="modal__footer">
         <button class="btn btn--glass btn--sm js-modal-close" type="button">Done</button>
       </div>
-    `);
+    `, { onClose: () => pairScanner?.stop() });
 
-    const discBtn = backdrop.querySelector('#btn-dp-disconnect');
+    const $q = (sel) => backdrop.querySelector(sel);
+    const discBtn = $q('#btn-dp-disconnect');
     if (discBtn) {
       discBtn.onclick = () => { onDisconnect?.(); close(); };
     }
 
-    const offerBtn = backdrop.querySelector('#btn-dp-offer');
-    const offerOut = backdrop.querySelector('#dp-offer-out');
-    const copyOfferBtn = backdrop.querySelector('#btn-dp-copy-offer');
-    const remoteIn = backdrop.querySelector('#dp-remote-in');
-    const acceptBtn = backdrop.querySelector('#btn-dp-accept');
-    const applyBtn = backdrop.querySelector('#btn-dp-apply');
-    const replyWrap = backdrop.querySelector('#dp-reply-wrap');
-    const replyOut = backdrop.querySelector('#dp-reply-out');
-    const copyReplyBtn = backdrop.querySelector('#btn-dp-copy-reply');
+    const offerBtn = $q('#btn-dp-offer');
+    const refreshBtn = $q('#btn-dp-refresh');
+    const offerOut = $q('#dp-offer-out');
+    const offerQrWrap = $q('#dp-offer-qr-wrap');
+    const offerQr = $q('#dp-offer-qr');
+    const copyOfferBtn = $q('#btn-dp-copy-offer');
+    const remoteIn = $q('#dp-remote-in');
+    const acceptBtn = $q('#btn-dp-accept');
+    const applyBtn = $q('#btn-dp-apply');
+    const replyWrap = $q('#dp-reply-wrap');
+    const replyOut = $q('#dp-reply-out');
+    const replyQr = $q('#dp-reply-qr');
+    const copyReplyBtn = $q('#btn-dp-copy-reply');
+    const scanBtn = $q('#btn-dp-scan');
+    const scanWrap = $q('#dp-scan-wrap');
+    const scanVideo = $q('#dp-scan-video');
+    const scanStatus = $q('#dp-scan-status');
+    const scanStopBtn = $q('#btn-dp-scan-stop');
 
-    if (offerBtn) {
-      offerBtn.onclick = async () => {
-        offerBtn.disabled = true;
-        offerBtn.textContent = 'Generating…';
+    const showQr = (canvas, wrap, code) => {
+      try {
+        renderPairQrCanvas(canvas, code);
+        wrap?.classList.remove('hidden');
+        return true;
+      } catch {
+        this.toast({ title: 'QR too large to draw', message: 'Use Copy Code and paste it on the other device.', type: 'warning' });
+        return false;
+      }
+    };
+
+    const generateOffer = async () => {
+      if (!offerBtn) return;
+      offerBtn.disabled = true;
+      offerBtn.textContent = 'Generating…';
+      try {
+        const code = await onCreateOffer?.();
+        offerOut.value = code || '';
+        copyOfferBtn.disabled = !code;
+        if (code) showQr(offerQr, offerQrWrap, code);
+        this.toast({ title: 'QR ready', message: 'Other device: tap Scan QR and scan this code.', type: 'success' });
+      } catch (err) {
+        this.toast({ title: 'Could not create code', message: err?.message, type: 'error' });
+      } finally {
+        offerBtn.disabled = false;
+        offerBtn.textContent = 'Show My QR Code';
+      }
+    };
+
+    const acceptOffer = async (val) => {
+      acceptBtn.disabled = true;
+      acceptBtn.textContent = 'Generating…';
+      try {
+        const reply = await onAcceptOffer?.(val);
+        replyOut.value = reply || '';
+        replyWrap.classList.remove('hidden');
+        if (reply) showQr(replyQr, null, reply);
+        replyWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        this.toast({ title: 'Reply QR ready', message: 'Show this QR back to the first device to finish.', type: 'success' });
+      } catch (err) {
+        this.toast({ title: 'Pairing failed', message: err?.message, type: 'error' });
+      } finally {
+        acceptBtn.disabled = false;
+        acceptBtn.textContent = 'Join & Make Reply';
+      }
+    };
+
+    const applyAnswer = async (val) => {
+      try {
+        await onApplyAnswer?.(val);
+        this.toast({ title: 'Connecting directly…', message: 'Keep both devices on the same Wi-Fi.', type: 'info' });
+        close();
+      } catch (err) {
+        this.toast({ title: 'Invalid reply code', message: err?.message, type: 'error' });
+      }
+    };
+
+    /* A scanned/pasted code drives the correct next step by itself:
+     * offer -> make reply QR to show back; answer -> finish pairing. */
+    const handleRemoteCode = async (raw) => {
+      const code = extractPairCode(raw) || String(raw || '').trim();
+      if (!code) return;
+      remoteIn.value = code;
+      const kind = pairCodeKind(code);
+      if (kind === 'offer') await acceptOffer(code);
+      else if (kind === 'answer') await applyAnswer(code);
+      else this.toast({ title: 'Not an AirBeam pairing QR', message: 'Scan the QR shown in Pair Device on the other device.', type: 'error' });
+    };
+
+    const stopScanning = () => {
+      pairScanner?.stop();
+      pairScanner = null;
+      this.activePairScanner = null;
+      scanWrap?.classList.add('hidden');
+      if (scanBtn) scanBtn.disabled = false;
+    };
+
+    if (scanBtn) {
+      scanBtn.onclick = async () => {
+        scanBtn.disabled = true;
+        scanWrap.classList.remove('hidden');
+        scanStatus.textContent = 'Starting camera…';
+        pairScanner = new PairQrScanner(scanVideo, {
+          onCode: (code) => {
+            stopScanning();
+            this.toast({ title: 'QR scanned!', type: 'success', duration: 1800 });
+            handleRemoteCode(code);
+          },
+        });
+        this.activePairScanner = pairScanner;
         try {
-          const code = await onCreateOffer?.();
-          offerOut.value = code || '';
-          copyOfferBtn.disabled = !code;
-          this.toast({ title: 'Pairing code ready', message: 'Copy and send it to your other device.', type: 'success' });
+          await pairScanner.start();
+          scanStatus.textContent = 'Point the camera at the other device\u2019s QR code — fill the frame, keep it steady.';
         } catch (err) {
-          this.toast({ title: 'Could not create code', message: err?.message, type: 'error' });
-        } finally {
-          offerBtn.disabled = false;
-          offerBtn.textContent = 'Generate Code';
+          stopScanning();
+          this.toast({ title: 'Camera scan unavailable', message: err?.message, type: 'error', duration: 5200 });
         }
+      };
+    }
+    if (scanStopBtn) scanStopBtn.onclick = stopScanning;
+
+    if (offerBtn) offerBtn.onclick = generateOffer;
+
+    if (refreshBtn) {
+      refreshBtn.onclick = async () => {
+        stopScanning();
+        onResetPairing?.();
+        offerOut.value = '';
+        remoteIn.value = '';
+        replyOut.value = '';
+        copyOfferBtn.disabled = true;
+        offerQrWrap.classList.add('hidden');
+        replyWrap.classList.add('hidden');
+        this.toast({ title: 'Pairing reset', message: 'Generating a fresh QR code…', type: 'info', duration: 1800 });
+        await generateOffer();
       };
     }
 
     if (copyOfferBtn) {
       copyOfferBtn.onclick = async () => {
         const ok = await copyToClipboard(offerOut.value);
-        copyOfferBtn.textContent = ok ? 'Copied!' : 'Copy';
-        setTimeout(() => { copyOfferBtn.textContent = 'Copy'; }, 1600);
+        copyOfferBtn.textContent = ok ? 'Copied!' : 'Copy Code Instead';
+        setTimeout(() => { copyOfferBtn.textContent = 'Copy Code Instead'; }, 1600);
       };
     }
 
@@ -421,30 +548,18 @@ export class UIController {
       acceptBtn.onclick = async () => {
         const val = remoteIn.value.trim();
         if (!val) {
-          this.toast({ title: 'Paste an offer code first', type: 'warning' });
+          this.toast({ title: 'Scan or paste an offer code first', type: 'warning' });
           return;
         }
-        acceptBtn.disabled = true;
-        acceptBtn.textContent = 'Generating…';
-        try {
-          const reply = await onAcceptOffer?.(val);
-          replyOut.value = reply || '';
-          replyWrap.classList.remove('hidden');
-          this.toast({ title: 'Reply code created', message: 'Send this back to complete pairing.', type: 'success' });
-        } catch (err) {
-          this.toast({ title: 'Pairing failed', message: err?.message, type: 'error' });
-        } finally {
-          acceptBtn.disabled = false;
-          acceptBtn.textContent = 'Join & Make Reply';
-        }
+        await acceptOffer(val);
       };
     }
 
     if (copyReplyBtn) {
       copyReplyBtn.onclick = async () => {
         const ok = await copyToClipboard(replyOut.value);
-        copyReplyBtn.textContent = ok ? 'Copied!' : 'Copy Reply Code';
-        setTimeout(() => { copyReplyBtn.textContent = 'Copy Reply Code'; }, 1600);
+        copyReplyBtn.textContent = ok ? 'Copied!' : 'Copy Reply Code Instead';
+        setTimeout(() => { copyReplyBtn.textContent = 'Copy Reply Code Instead'; }, 1600);
       };
     }
 
@@ -452,28 +567,25 @@ export class UIController {
       applyBtn.onclick = async () => {
         const val = remoteIn.value.trim();
         if (!val) {
-          this.toast({ title: 'Paste the reply code first', type: 'warning' });
+          this.toast({ title: 'Scan or paste the reply code first', type: 'warning' });
           return;
         }
-        try {
-          await onApplyAnswer?.(val);
-          this.toast({ title: 'Connecting directly…', message: 'Keep both devices on the same Wi-Fi.', type: 'info' });
-          close();
-        } catch (err) {
-          this.toast({ title: 'Invalid reply code', message: err?.message, type: 'error' });
-        }
+        await applyAnswer(val);
       };
     }
 
-    const serverBtn = backdrop.querySelector('#btn-dp-server');
-    const serverInput = backdrop.querySelector('#dp-server-url');
+    const serverBtn = $q('#btn-dp-server');
+    const serverInput = $q('#dp-server-url');
     if (serverBtn && serverInput) {
       serverBtn.onclick = () => {
         const u = serverInput.value.trim();
+        stopScanning();
         onConnectServer?.(u);
         close();
       };
     }
+
+    if (autoOffer && offerBtn) generateOffer();
   }
 
   /* ============== Incoming Transfer Prompt ============== */

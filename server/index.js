@@ -154,7 +154,14 @@ app.get('/api/devices', (req, res) => {
   });
 });
 
+let lastManualScanAt = 0;
 app.post('/api/scan', async (req, res) => {
+  const now = Date.now();
+  if (now - lastManualScanAt < 1500) {
+    res.set('Retry-After', '2');
+    return res.status(429).json({ error: 'Scan already requested, please wait a moment.' });
+  }
+  lastManualScanAt = now;
   try {
     const result = await lanScanner.scan({ manual: true });
     res.json(result);

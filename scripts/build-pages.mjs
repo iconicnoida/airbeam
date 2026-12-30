@@ -50,7 +50,7 @@ fs.writeFileSync(docsManifestPath, JSON.stringify(manifest, null, 2) + '\n', 'ut
 const docsSwPath = path.join(DOCS_DIR, 'sw.js');
 let docsSw = fs.readFileSync(docsSwPath, 'utf8');
 docsSw = docsSw
-  .replace(/const CACHE_NAME = 'airbeam-shell-v\d+';/, "const CACHE_NAME = 'airbeam-pages-v2';")
+  .replace(/const CACHE_NAME = 'airbeam-shell-v\d+';/, "const CACHE_NAME = 'airbeam-pages-v3';")
   .replace(/'\/((?:css|js|icons|fonts)\/[^']+|index\.html|manifest\.json)'/g, "'./$1'")
   .replace("  '/',", "  './',")
   .replace("'/js/utils.js',", "'./js/utils.js',\n  './js/directPair.js',")
@@ -69,7 +69,7 @@ const cssCombined = ['tokens.css', 'base.css', 'components.css']
   .join('\n')
   .replace(/@font-face\s*\{[^}]*\}/g, ''); // System geometric font fallback inside single file
 
-const jsModules = ['icons.js', 'utils.js', 'storage.js', 'signaling.js', 'transfer.js', 'directPair.js', 'radar.js', 'ui.js', 'app.js']
+const jsModules = ['icons.js', 'utils.js', 'storage.js', 'signaling.js', 'transfer.js', 'directPair.js', 'qrVendor.js', 'qrPair.js', 'radar.js', 'ui.js', 'app.js']
   .map((f) => `/* === ${f} === */\n${stripExports(fs.readFileSync(path.join(PUBLIC_DIR, 'js', f), 'utf8'))}`)
   .join('\n\n');
 
