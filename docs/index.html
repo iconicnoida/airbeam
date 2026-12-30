@@ -18,9 +18,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
 
-  <link rel="stylesheet" href="./css/tokens.css?v=2">
-  <link rel="stylesheet" href="./css/base.css?v=2">
-  <link rel="stylesheet" href="./css/components.css?v=2">
+  <link rel="stylesheet" href="./css/tokens.css?v=3">
+  <link rel="stylesheet" href="./css/base.css?v=3">
+  <link rel="stylesheet" href="./css/components.css?v=4">
 </head>
 <body>
   <!-- Ambient Drifting Gradient Orbs -->
@@ -51,6 +51,13 @@
           <span id="btn-install-dismiss" class="install-dismiss" role="button" tabindex="0" aria-label="Dismiss install prompt"></span>
         </button>
 
+        <div id="network-counts-pill" class="pill pill--counts" title="Discovered devices on your local Wi-Fi">
+          <span id="counts-wifi-dot" class="status-dot status-dot--mini" data-state="online"></span>
+          <span id="counts-text">0 on Wi-Fi · 0 ready</span>
+        </div>
+
+        <button id="btn-rescan" class="pill pill--icon pill--rescan" type="button" title="Rescan Wi-Fi network" aria-label="Rescan Wi-Fi network"></button>
+
         <button id="btn-status" class="pill pill--status" type="button" title="Local Wi-Fi network info" aria-label="Network status">
           <span id="status-dot" class="status-dot" data-state="connecting"></span>
           <span id="status-ip" class="status-ip-text">Connecting…</span>
@@ -74,6 +81,15 @@
 
     <!-- Centerpiece: Peer-Discovery Radar Stage -->
     <main id="radar-stage" class="radar-stage" aria-label="Nearby devices radar">
+      <div id="radar-filter" class="radar-filter" role="tablist" aria-label="Filter radar devices">
+        <button id="filter-all" class="radar-filter__btn is-active" type="button" role="tab" aria-selected="true" data-filter="all">
+          All Wi-Fi <span id="filter-count-all" class="radar-filter__count">0</span>
+        </button>
+        <button id="filter-ready" class="radar-filter__btn" type="button" role="tab" aria-selected="false" data-filter="ready">
+          Ready to Transfer <span id="filter-count-ready" class="radar-filter__count">0</span>
+        </button>
+      </div>
+
       <div class="radar-geometry" aria-hidden="true">
         <div class="radar-ring radar-ring--1"></div>
         <div class="radar-ring radar-ring--2"></div>
@@ -203,6 +219,6 @@
   <!-- Toast Stack -->
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
-  <script type="module" src="./js/app.js?v=2"></script>
+  <script type="module" src="./js/app.js?v=3"></script>
 </body>
 </html>

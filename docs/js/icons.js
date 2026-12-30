@@ -21,11 +21,20 @@ export const icons = {
   install: () => base('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v5.5m0 0-2.5-2.5M12 13.5l2.5-2.5M8 20h8"/>'),
   send: () => base('<path d="m21 3-9.5 18-2.8-7.7L1 10.5 21 3Z"/><path d="M21 3 8.7 13.3"/>'),
   file: () => base('<path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5L14 2.5Z"/><path d="M14 2.5v5h5"/>'),
+  tv: () => base('<rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M8 20.5h8"/>'),
+  router: () => base('<rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7.5" cy="16.5" r="0.9" fill="currentColor"/><circle cx="11.5" cy="16.5" r="0.9" fill="currentColor"/><path d="M16 13V9.5M8.5 8.5a5 5 0 0 1 7 0M6 6a8.5 8.5 0 0 1 12 0"/>'),
+  device: () => base('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/>'),
+  rescan: () => base('<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4v5h-5"/>'),
+  wifi: () => base('<path d="M2.5 9a15 15 0 0 1 19 0M5.8 12.6a10 10 0 0 1 12.4 0M9.2 16.2a5 5 0 0 1 5.6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/>'),
 };
 
 export function deviceIcon(type) {
   if (type === 'phone') return icons.phone();
   if (type === 'tablet') return icons.tablet();
   if (type === 'laptop') return icons.laptop();
+  if (type === 'desktop') return icons.desktop();
+  if (type === 'tv') return icons.tv();
+  if (type === 'router') return icons.router();
+  if (type === 'other') return icons.device();
   return icons.desktop();
 }

@@ -146,6 +146,99 @@
   font-size: 0.74rem;
 }
 
+.pill--counts {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0 12px;
+  cursor: default;
+}
+
+.pill--counts:hover {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+}
+
+.pill--rescan.is-scanning svg {
+  animation: rescan-spin 0.9s linear infinite;
+  color: var(--cyan-soft);
+}
+
+.pill--rescan.is-scanning {
+  border-color: rgba(6, 182, 212, 0.45);
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.25);
+}
+
+@keyframes rescan-spin {
+  to { transform: rotate(360deg); }
+}
+
+.status-dot--mini {
+  width: 7px;
+  height: 7px;
+}
+
+/* Radar Filter Toggle */
+.radar-filter {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: calc(var(--z-nodes) + 2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: rgba(11, 15, 25, 0.62);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), var(--glass-highlight);
+}
+
+.radar-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: background 0.2s var(--ease-out), color 0.2s, box-shadow 0.2s;
+}
+
+.radar-filter__btn:hover {
+  color: var(--text);
+}
+
+.radar-filter__btn.is-active {
+  background: var(--accent-grad);
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.32);
+}
+
+.radar-filter__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+}
+
+.radar-filter__btn.is-active .radar-filter__count {
+  background: rgba(11, 15, 25, 0.26);
+}
+
 .status-dot {
   width: 8px;
   height: 8px;
@@ -593,6 +686,96 @@
   opacity: 0.52;
 }
 
+.peer-node--ready .peer-avatar-btn {
+  border: 1.5px solid rgba(34, 211, 238, 0.68);
+  box-shadow:
+    0 0 0 4px rgba(6, 182, 212, 0.12),
+    0 12px 32px rgba(6, 182, 212, 0.22),
+    0 0 26px rgba(139, 92, 246, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.peer-node--ready .peer-status-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--emerald);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+  z-index: 3;
+}
+
+.peer-node--wifi {
+  opacity: 0.82;
+}
+
+.peer-node--wifi:hover {
+  opacity: 1;
+}
+
+.peer-node--wifi .peer-avatar-btn {
+  width: 60px;
+  height: 60px;
+  background: rgba(15, 23, 42, 0.48);
+  border: 1.5px dashed rgba(245, 158, 11, 0.42);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.peer-node--wifi .peer-avatar-btn::before {
+  opacity: 0.14;
+}
+
+.peer-node--wifi .peer-avatar-btn svg.peer-device-icon {
+  width: 22px;
+  height: 22px;
+  color: #CBD5E1;
+}
+
+.peer-node--wifi .peer-avatar-btn:hover {
+  border-style: solid;
+  border-color: rgba(245, 158, 11, 0.78);
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.22);
+}
+
+.peer-node--wifi .peer-status-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.72);
+  z-index: 3;
+}
+
+.peer-node--wifi .peer-caption {
+  background: rgba(11, 15, 25, 0.48);
+  border-color: rgba(255, 255, 255, 0.07);
+  max-width: 138px;
+}
+
+.peer-node--wifi .peer-name {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #E2E8F0;
+}
+
+.peer-node--wifi .peer-sub {
+  font-size: 0.64rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.peer-node--wifi.is-drop-target .peer-avatar-btn {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.2);
+}
+
 .peer-node.is-drop-target .peer-avatar-btn {
   transform: scale(1.18);
   border: 2px dashed var(--cyan-soft);
@@ -744,7 +927,7 @@
 /* Active Transfer Live HUD */
 .transfer-hud {
   position: absolute;
-  top: 16px;
+  top: 62px;
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-nodes);
@@ -1599,23 +1782,65 @@
 /* ================= RESPONSIVE ================= */
 @media (max-width: 720px) {
   .topbar {
-    padding: 12px 14px 8px;
-    gap: 8px;
+    padding: 12px 12px 8px;
+    gap: 6px;
+  }
+
+  .topbar__brand {
+    gap: 7px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-title {
+    font-size: 0.94rem;
+  }
+
+  .topbar__actions {
+    gap: 5px;
+  }
+
+  .pill--icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .pill--icon svg,
+  .pill--icon > span:not(.badge-count) {
+    width: 16px;
+    height: 16px;
   }
 
   .brand-sub,
+  .pill--counts,
   .pill--status .status-ip-text,
   .pill--device .pill--device-name,
   .pill--install .install-label-full {
     display: none;
   }
 
-  .pill--status {
+  .radar-filter {
+    top: 8px;
+    padding: 3px;
+  }
+
+  .radar-filter__btn {
+    height: 28px;
     padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
+  .pill--status {
+    height: 34px;
+    padding: 0 9px;
   }
 
   .pill--device {
-    padding: 0 8px;
+    height: 34px;
+    padding: 0 6px;
   }
 
   .drop-zone {

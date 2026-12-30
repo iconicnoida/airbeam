@@ -32,7 +32,7 @@ function safeSend(ws, payload) {
   }
 }
 
-export function createSignalingServer({ streamRelay }) {
+export function createSignalingServer({ streamRelay, lanScanner = null }) {
   const wss = new WebSocketServer({
     noServer: true,
     maxPayload: MAX_MESSAGE_BYTES,
@@ -42,6 +42,7 @@ export function createSignalingServer({ streamRelay }) {
   const rooms = new Map();
   /** @type {Map<string, object>} transferId -> { senderId, receiverId, room } */
   const activeTransfers = new Map();
+  let lastManualRescanAt = 0;
 
   function getRoom(roomName) {
     let room = rooms.get(roomName);
@@ -62,8 +63,21 @@ export function createSignalingServer({ streamRelay }) {
       browser: peer.browser,
       label: peer.label,
       ip: peer.ip,
+      status: 'ready',
       joinedAt: peer.joinedAt,
     };
+  }
+
+  function getFilteredLanDevices(roomName) {
+    if (!lanScanner) return [];
+    const room = rooms.get(roomName);
+    const readyIps = new Set();
+    if (room) {
+      for (const p of room.values()) {
+        if (p.ip) readyIps.add(p.ip);
+      }
+    }
+    return lanScanner.getDevices().filter((d) => !readyIps.has(d.ip));
   }
 
   function broadcastToRoom(roomName, message, excludePeerId = null) {
@@ -72,6 +86,21 @@ export function createSignalingServer({ streamRelay }) {
     for (const [id, peer] of room) {
       if (id === excludePeerId) continue;
       safeSend(peer.ws, message);
+    }
+  }
+
+  function broadcastLanUpdate({ status } = {}) {
+    if (!lanScanner) return;
+    const scanStatus = status || lanScanner.getStatus();
+    for (const [roomName, room] of rooms) {
+      const devices = getFilteredLanDevices(roomName);
+      for (const peer of room.values()) {
+        safeSend(peer.ws, {
+          type: 'lan-devices',
+          devices,
+          scanStatus,
+        });
+      }
     }
   }
 
@@ -101,12 +130,15 @@ export function createSignalingServer({ streamRelay }) {
           self: serializePeer(peer),
           room: peer.room,
           peers: existingPeers,
+          lanDevices: getFilteredLanDevices(peer.room),
+          scanStatus: lanScanner ? lanScanner.getStatus() : { scanning: false, lastScannedAt: 0, deviceCount: 0 },
         });
 
         broadcastToRoom(peer.room, {
           type: 'peer-joined',
           peer: serializePeer(peer),
         }, peer.id);
+        broadcastLanUpdate();
         break;
       }
 
@@ -341,6 +373,22 @@ export function createSignalingServer({ streamRelay }) {
         break;
       }
 
+      case 'rescan': {
+        if (!lanScanner) break;
+        const now = Date.now();
+        if (now - lastManualRescanAt < 1500) {
+          safeSend(peer.ws, {
+            type: 'lan-devices',
+            devices: getFilteredLanDevices(peer.room),
+            scanStatus: lanScanner.getStatus(),
+          });
+          break;
+        }
+        lastManualRescanAt = now;
+        lanScanner.scan({ manual: true }).catch(() => {});
+        break;
+      }
+
       case 'ping': {
         safeSend(peer.ws, { type: 'pong', ts: Date.now() });
         break;
@@ -377,6 +425,7 @@ export function createSignalingServer({ streamRelay }) {
       rooms.delete(peer.room);
     } else {
       broadcastToRoom(peer.room, { type: 'peer-left', peerId: peer.id });
+      broadcastLanUpdate();
     }
   }
 
@@ -474,10 +523,20 @@ export function createSignalingServer({ streamRelay }) {
     return total;
   }
 
+  function getActiveTransferCount() {
+    return activeTransfers.size;
+  }
+
+  function getReadyPeers(roomName = 'local') {
+    const room = rooms.get(roomName);
+    if (!room) return [];
+    return [...room.values()].map(serializePeer);
+  }
+
   function close() {
     clearInterval(heartbeat);
     wss.close();
   }
 
-  return { handleUpgrade, getPeerCount, close };
+  return { handleUpgrade, getPeerCount, getActiveTransferCount, getReadyPeers, broadcastLanUpdate, close };
 }

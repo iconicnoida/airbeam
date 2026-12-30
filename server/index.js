@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 import { getLocalIPv4Interfaces, getPrimaryLocalIP } from './network.js';
 import { loadOrCreateTlsOptions, hasTlsCerts } from './tls.js';
 import { LanStreamRelay } from './streamRelay.js';
+import { LanNetworkScanner } from './lanScanner.js';
 import { createSignalingServer } from './signaling.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
@@ -42,7 +43,13 @@ app.use((req, res, next) => {
 });
 
 const streamRelay = new LanStreamRelay();
-const signaling = createSignalingServer({ streamRelay });
+let signaling;
+const lanScanner = new LanNetworkScanner({
+  intervalMs: 12_000,
+  isTransferActive: () => (signaling ? signaling.getActiveTransferCount() > 0 : false),
+  onUpdate: (payload) => signaling?.broadcastLanUpdate(payload),
+});
+signaling = createSignalingServer({ streamRelay, lanScanner });
 
 let activeHttpsEnabled = false;
 let tlsSource = null;
@@ -135,9 +142,35 @@ app.post('/api/stream/:transferId/:fileIndex', (req, res) => streamRelay.handleU
 app.get('/api/stream/:transferId/:fileIndex', (req, res) => streamRelay.handleDownload(req, res));
 app.delete('/api/stream/:transferId', (req, res) => streamRelay.handleCancel(req, res));
 
+// API: LAN network discovery list & manual rescan trigger
+app.get('/api/devices', (req, res) => {
+  const readyPeers = signaling.getReadyPeers(String(req.query.room || 'local'));
+  const readyIps = new Set(readyPeers.map((p) => p.ip).filter(Boolean));
+  const onWifiDevices = lanScanner.getDevices().filter((d) => !readyIps.has(d.ip));
+  res.json({
+    readyPeers,
+    onWifiDevices,
+    status: lanScanner.getStatus(),
+  });
+});
+
+app.post('/api/scan', async (req, res) => {
+  try {
+    const result = await lanScanner.scan({ manual: true });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', peers: signaling.getPeerCount(), uptime: Math.floor(process.uptime()) });
+  res.json({
+    status: 'ok',
+    peers: signaling.getPeerCount(),
+    wifiDevices: lanScanner.getDevices().length,
+    uptime: Math.floor(process.uptime()),
+  });
 });
 
 // Share Target server fallback (Service Worker intercepts POST /share-target when installed)
@@ -260,11 +293,13 @@ async function start() {
     servers.push(httpsServer);
   }
 
+  lanScanner.start();
   await printBanner();
 }
 
 function shutdown() {
   console.log('\n[AirBeam] Shutting down local server...');
+  lanScanner.stop();
   signaling.close();
   streamRelay.close();
   let remaining = servers.length;

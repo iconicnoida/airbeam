@@ -31,7 +31,10 @@ const IS_STATIC_HOST =
 
 const state = {
   self: { id: getOrCreateTabPeerId(), name: 'Setting up…', color: '#06B6D4', deviceType: 'phone' },
-  peers: new Map(), // id -> peer
+  peers: new Map(), // id -> ready peer
+  lanDevices: new Map(), // id -> on-wifi device
+  scanStatus: { scanning: false, lastScannedAt: 0 },
+  radarFilter: 'all', // 'all' | 'ready'
   queuedFiles: [],
   pendingTargetPeerId: null,
   activeHudTransferId: null,
@@ -51,6 +54,10 @@ const els = {
   btnInstall: $('btn-install'),
   installIcon: $('install-icon'),
   btnInstallDismiss: $('btn-install-dismiss'),
+  networkCountsPill: $('network-counts-pill'),
+  countsText: $('counts-text'),
+  countsWifiDot: $('counts-wifi-dot'),
+  btnRescan: $('btn-rescan'),
   btnStatus: $('btn-status'),
   statusDot: $('status-dot'),
   statusIp: $('status-ip'),
@@ -63,6 +70,11 @@ const els = {
   historyBadge: $('history-badge'),
   btnQr: $('btn-qr'),
   btnEmptyQr: $('btn-empty-qr'),
+  radarFilter: $('radar-filter'),
+  filterAll: $('filter-all'),
+  filterReady: $('filter-ready'),
+  filterCountAll: $('filter-count-all'),
+  filterCountReady: $('filter-count-ready'),
   radarStage: $('radar-stage'),
   beamPaths: $('beam-paths'),
   selfNode: $('self-node'),
@@ -71,6 +83,7 @@ const els = {
   selfNodeName: $('self-node-name'),
   peersLayer: $('peers-layer'),
   radarEmpty: $('radar-empty'),
+  radarEmptyText: $('radar-empty-text'),
   queueBar: $('queue-bar'),
   queueTitle: $('queue-title'),
   queueHint: $('queue-hint'),
@@ -105,6 +118,7 @@ els.installIcon.innerHTML = icons.install();
 els.btnInstallDismiss.innerHTML = icons.close();
 els.btnInstallDismiss.querySelector('svg').style.width = '12px';
 els.btnInstallDismiss.querySelector('svg').style.height = '12px';
+els.btnRescan.innerHTML = icons.rescan();
 els.btnShareText.innerHTML = icons.text();
 els.historyIcon.innerHTML = icons.history();
 els.btnQr.innerHTML = icons.qr();
@@ -140,7 +154,7 @@ function sendToPeer(peer, files) {
 const directPeer = new DirectPeerSession({
   onConnected: (peer) => {
     state.peers.set(peer.id, peer);
-    radar.addPeer(peer);
+    syncRadarAndCounts();
     updateQueueBar();
     els.statusDot.dataset.state = 'online';
     els.statusIp.textContent = 'Direct P2P';
@@ -149,7 +163,7 @@ const directPeer = new DirectPeerSession({
   onDisconnected: (peerId) => {
     const peer = state.peers.get(peerId);
     state.peers.delete(peerId);
-    radar.removePeer(peerId);
+    syncRadarAndCounts();
     updateQueueBar();
     if (peer) ui.toast({ title: `${peer.name} disconnected`, type: 'warning' });
   },
@@ -216,6 +230,8 @@ const radar = new RadarView({
   selfNodeEl: els.selfNode,
   beamPathsEl: els.beamPaths,
   emptyEl: els.radarEmpty,
+  emptyTextEl: els.radarEmptyText,
+  emptyCtaEl: els.btnEmptyQr,
   onPeerClick: (peer) => {
     if (!peer) return;
     if (state.queuedFiles.length > 0) {
@@ -240,7 +256,32 @@ const radar = new RadarView({
     clearDragOverlay();
     sendToPeer(peer, fileList);
   },
+  onWifiDeviceClick: (device) => {
+    ui.openWifiInviteModal(device, state.networkInfo, { queuedCount: state.queuedFiles.length });
+  },
+  onWifiDeviceFileDrop: (device, fileList) => {
+    clearDragOverlay();
+    queueFiles(fileList);
+    ui.openWifiInviteModal(device, state.networkInfo, { queuedCount: state.queuedFiles.length });
+  },
 });
+
+function syncRadarAndCounts() {
+  const readyPeers = [...state.peers.values()];
+  const readyIps = new Set(readyPeers.map((p) => p.ip).filter(Boolean));
+  const lanDevices = [...state.lanDevices.values()].filter((d) => !readyIps.has(d.ip));
+
+  const readyCount = readyPeers.length;
+  const totalWifi = readyCount + lanDevices.length;
+
+  els.countsText.textContent = `${totalWifi} ${totalWifi === 1 ? 'device' : 'devices'} on Wi-Fi · ${readyCount} ready`;
+  els.filterCountAll.textContent = String(totalWifi);
+  els.filterCountReady.textContent = String(readyCount);
+  els.btnRescan.classList.toggle('is-scanning', Boolean(state.scanStatus.scanning));
+  els.countsWifiDot.dataset.state = state.scanStatus.scanning ? 'connecting' : 'online';
+
+  radar.setDevices({ readyPeers, lanDevices });
+}
 
 const transferEngine = new TransferEngine(signaling, {
   onIncomingRequest: (req) => {
@@ -532,9 +573,19 @@ signaling.on('welcome', (msg) => {
   state.self = msg.self;
   renderSelf();
   state.peers.clear();
-  for (const p of msg.peers || []) state.peers.set(p.id, p);
-  radar.setPeers([...state.peers.values()]);
+  for (const p of msg.peers || []) state.peers.set(p.id, { ...p, status: 'ready' });
+  state.lanDevices.clear();
+  for (const d of msg.lanDevices || []) state.lanDevices.set(d.id, { ...d, status: 'on-wifi' });
+  if (msg.scanStatus) state.scanStatus = msg.scanStatus;
+  syncRadarAndCounts();
   updateQueueBar();
+});
+
+signaling.on('lan-devices', (msg) => {
+  state.lanDevices.clear();
+  for (const d of msg.devices || []) state.lanDevices.set(d.id, { ...d, status: 'on-wifi' });
+  if (msg.scanStatus) state.scanStatus = msg.scanStatus;
+  syncRadarAndCounts();
 });
 
 signaling.on('self-updated', (msg) => {
@@ -543,8 +594,8 @@ signaling.on('self-updated', (msg) => {
 });
 
 signaling.on('peer-joined', (msg) => {
-  state.peers.set(msg.peer.id, msg.peer);
-  radar.addPeer(msg.peer);
+  state.peers.set(msg.peer.id, { ...msg.peer, status: 'ready' });
+  syncRadarAndCounts();
   updateQueueBar();
   ui.toast({
     title: `${msg.peer.name} joined`,
@@ -555,15 +606,15 @@ signaling.on('peer-joined', (msg) => {
 });
 
 signaling.on('peer-updated', (msg) => {
-  state.peers.set(msg.peer.id, msg.peer);
-  radar.updatePeer(msg.peer);
+  state.peers.set(msg.peer.id, { ...msg.peer, status: 'ready' });
+  syncRadarAndCounts();
   updateQueueBar();
 });
 
 signaling.on('peer-left', (msg) => {
   const peer = state.peers.get(msg.peerId);
   state.peers.delete(msg.peerId);
-  radar.removePeer(msg.peerId);
+  syncRadarAndCounts();
   updateQueueBar();
   if (peer) {
     ui.toast({ title: `${peer.name} left`, type: 'warning', duration: 2200 });
@@ -630,6 +681,40 @@ els.selfAvatarBtn.addEventListener('click', openDeviceEditor);
 els.btnQr.addEventListener('click', openConnectAction);
 els.btnEmptyQr.addEventListener('click', openConnectAction);
 els.btnStatus.addEventListener('click', openConnectAction);
+
+const setRadarFilter = (next) => {
+  state.radarFilter = next === 'ready' ? 'ready' : 'all';
+  els.filterAll.classList.toggle('is-active', state.radarFilter === 'all');
+  els.filterReady.classList.toggle('is-active', state.radarFilter === 'ready');
+  els.filterAll.setAttribute('aria-selected', String(state.radarFilter === 'all'));
+  els.filterReady.setAttribute('aria-selected', String(state.radarFilter === 'ready'));
+  radar.setFilter(state.radarFilter);
+};
+els.filterAll.addEventListener('click', () => setRadarFilter('all'));
+els.filterReady.addEventListener('click', () => setRadarFilter('ready'));
+
+els.btnRescan.addEventListener('click', async () => {
+  if (state.staticMode) return;
+  state.scanStatus.scanning = true;
+  els.btnRescan.classList.add('is-scanning');
+  els.countsWifiDot.dataset.state = 'connecting';
+  const sent = signaling.send({ type: 'rescan' });
+  if (!sent) {
+    try {
+      const resp = await fetch('/api/scan', { method: 'POST' });
+      if (resp.ok) {
+        const data = await resp.json();
+        state.lanDevices.clear();
+        for (const d of data.devices || []) state.lanDevices.set(d.id, { ...d, status: 'on-wifi' });
+        if (data.status) state.scanStatus = data.status;
+      }
+    } catch {}
+    state.scanStatus.scanning = false;
+    syncRadarAndCounts();
+  } else {
+    ui.toast({ title: 'Scanning local Wi-Fi…', type: 'info', duration: 1800 });
+  }
+});
 
 const openTextComposer = () => {
   ui.openSendTextModal({
@@ -878,9 +963,10 @@ function initStaticMode() {
   renderSelf();
   els.statusDot.dataset.state = 'online';
   els.statusIp.textContent = 'Direct P2P';
-  const emptyText = document.getElementById('radar-empty-text');
-  if (emptyText) emptyText.textContent = 'Direct P2P mode — pair two devices with a zero-server code.';
-  els.btnEmptyQr.textContent = 'Pair Device';
+  els.networkCountsPill.classList.add('hidden');
+  els.btnRescan.classList.add('hidden');
+  els.radarFilter.classList.add('hidden');
+  radar.setStaticMode(true);
 }
 
 // Boot
@@ -891,6 +977,7 @@ if (state.staticMode) {
   initStaticMode();
 } else {
   renderSelf();
+  syncRadarAndCounts();
   fetchLocalIpInfo();
   signaling.connect();
 }

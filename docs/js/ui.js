@@ -264,6 +264,64 @@ export class UIController {
     }
   }
 
+  /* ============== Wi-Fi Device Invite Popover / Modal ============== */
+  async openWifiInviteModal(device, cachedInfo = null, { queuedCount = 0 } = {}) {
+    const { backdrop } = this.openModal('wifi-invite', `
+      <div class="modal__header">
+        <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+          <div class="device-dot" style="width:40px;height:40px;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.45);color:#FCD34D;">${deviceIcon(device.deviceType)}</div>
+          <div style="min-width:0;">
+            <h2 class="modal__title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(device.name)}</h2>
+            <div class="modal__subtitle">${escapeHtml(device.label || device.ip)}</div>
+          </div>
+        </div>
+        <span class="status-chip status-chip--pending">On Wi-Fi</span>
+      </div>
+      <div class="modal__body">
+        ${queuedCount > 0 ? `<div class="info-note">${queuedCount} ${queuedCount === 1 ? 'file is' : 'files are'} queued. Open AirBeam on <strong>${escapeHtml(device.name)}</strong> to send immediately.</div>` : ''}
+        <div id="inv-qr-box" class="qr-box" style="width:196px;height:196px;">
+          <span style="color:#64748B;font-size:0.78rem;">Loading QR…</span>
+        </div>
+        <div class="url-copy-row">
+          <code id="inv-url-text">Loading link…</code>
+          <button id="btn-inv-copy" class="btn btn--primary btn--sm" type="button">Copy</button>
+        </div>
+        <div class="modal__subtitle" style="text-align:center;line-height:1.45;">
+          AirBeam isn't open on this device yet. Scan the QR code or open the link above on <strong>${escapeHtml(device.name)}</strong> — it will light up cyan as <strong>Ready</strong> for instant P2P transfer.
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--glass btn--sm js-modal-close" type="button">Close</button>
+      </div>
+    `);
+
+    const applyInfo = (info) => {
+      const box = backdrop.querySelector('#inv-qr-box');
+      const codeEl = backdrop.querySelector('#inv-url-text');
+      const copyBtn = backdrop.querySelector('#btn-inv-copy');
+      if (!box) return;
+      box.innerHTML = info.qrSvg || '';
+      const url = info.qrUrl || info.preferredUrl;
+      codeEl.textContent = url;
+      copyBtn.onclick = async () => {
+        const ok = await copyToClipboard(url);
+        copyBtn.textContent = ok ? 'Copied!' : 'Copy';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+      };
+    };
+
+    if (cachedInfo) applyInfo(cachedInfo);
+    try {
+      const resp = await fetch('/api/info', { cache: 'no-store' });
+      if (resp.ok) applyInfo(await resp.json());
+    } catch {
+      if (!cachedInfo) {
+        const box = backdrop.querySelector('#inv-qr-box');
+        if (box) box.innerHTML = `<span style="color:#F43F5E;font-size:0.78rem;">Unable to load QR link.</span>`;
+      }
+    }
+  }
+
   /* ============== Serverless Direct P2P Pairing Modal ============== */
   openDirectPairModal({ isConnected = false, peerName = '', serverUrl = '', onCreateOffer, onAcceptOffer, onApplyAnswer, onDisconnect, onConnectServer }) {
     const { backdrop, close } = this.openModal('direct-pair', `

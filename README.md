@@ -74,7 +74,9 @@ To make phones on your Wi-Fi trust the certificate with zero warnings, run `mkce
 
 ## Key Features
 
-- **Automatic LAN Peer Discovery:** Real-time WebSocket radar with auto-assigned names (`Cyan Fox`, `Solar Lynx`, etc.), editable nicknames, device icons (`phone`, `tablet`, `laptop`, `desktop`), and accent glow colors.
+- **Whole-Wi-Fi Device Discovery:** Background scanner (`server/lanScanner.js`, every 12s + manual **Rescan** button) merges active AirBeam peers (`ready`) with other devices detected on the same Wi-Fi (`on-wifi`) using the OS ARP/neighbor table (`ip neigh` / `arp -a`), lightweight non-blocking `/24` UDP warmup + TCP hints, reverse DNS, and pure-Node mDNS/Bonjour queries — automatically pausing active sweeps during file transfers and falling back gracefully if ping/mDNS is restricted.
+- **Filter & Invite Popover:** Toggle between **All Wi-Fi** and **Ready to Transfer**. Click (or drop a file on) any muted `on-wifi` device to open a QR/link invite popover so you can launch AirBeam on that device and start beaming immediately.
+- **Automatic LAN Peer Discovery:** Real-time WebSocket radar with auto-assigned names (`Cyan Fox`, `Solar Lynx`, etc.), editable nicknames, device icons (`phone`, `tablet`, `laptop`, `desktop`, `tv`, `router`, `device`), and accent glow colors.
 - **Drag-and-Drop + Multi-File Queue:** Drop files onto the full window to queue them, or drop directly onto a specific device node to beam immediately.
 - **Chunked Streaming & Live Stats:** Real-time MB/s speed (EMA-smoothed), percentage progress, ETA, animated curved transfer beam with traveling particles, and circular SVG progress ring around the peer avatar.
 - **Accept / Decline Prompt:** Receivers inspect sender name, file list, and total size before accepting (with optional `Save As…` direct-to-disk streaming on supported browsers).
@@ -89,8 +91,9 @@ To make phones on your Wi-Fi trust the certificate with zero warnings, run `mkce
 ```text
 airbeam/
 ├── server/
-│   ├── index.js          # Express HTTP/HTTPS server, /api/info, /api/qr, /api/stream
-│   ├── signaling.js      # WebSocket (/ws) discovery, WebRTC SDP/ICE relay, text-share
+│   ├── index.js          # Express HTTP/HTTPS server, /api/info, /api/qr, /api/devices, /api/scan, /api/stream
+│   ├── lanScanner.js     # Background LAN scanner (ARP/neighbor, UDP /24 warmup, TCP, mDNS, reverse DNS)
+│   ├── signaling.js      # WebSocket (/ws) discovery, WebRTC SDP/ICE relay, text-share, rescan
 │   ├── streamRelay.js    # Zero-disk token-authorized LAN HTTP chunked stream fallback
 │   ├── network.js        # Physical LAN IPv4 ranking, fun identity generator, UA parsing
 │   └── tls.js            # Certificate loader & auto openssl SAN generator

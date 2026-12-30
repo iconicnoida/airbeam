@@ -4,6 +4,7 @@ import http from 'node:http';
 import express from 'express';
 import { WebSocket } from 'ws';
 import { LanStreamRelay } from '../server/streamRelay.js';
+import { LanNetworkScanner, classifyLanDevice, isValidLanHostIp } from '../server/lanScanner.js';
 import { createSignalingServer } from '../server/signaling.js';
 
 function waitForMsg(ws, predicate, timeoutMs = 4000) {
@@ -25,13 +26,61 @@ function waitForMsg(ws, predicate, timeoutMs = 4000) {
 }
 
 async function run() {
+  // 0. Unit tests for LAN scanner filters & classification
+  const ownIps = new Set(['192.168.1.10']);
+  assert.equal(isValidLanHostIp('192.168.1.10', ownIps), false); // host IP excluded
+  assert.equal(isValidLanHostIp('192.168.1.0', ownIps), false); // network addr
+  assert.equal(isValidLanHostIp('192.168.1.255', ownIps), false); // broadcast
+  assert.equal(isValidLanHostIp('127.0.0.1', ownIps), false); // loopback
+  assert.equal(isValidLanHostIp('224.0.0.251', ownIps), false); // multicast
+  assert.equal(isValidLanHostIp('169.254.1.2', ownIps), false); // link-local
+  assert.equal(isValidLanHostIp('192.168.1.42', ownIps), true);
+
+  assert.equal(classifyLanDevice({ ip: '192.168.1.20', hostname: 'Johns-iPhone.local' }).deviceType, 'phone');
+  assert.equal(classifyLanDevice({ ip: '192.168.1.21', hostname: 'MacBook-Pro.lan' }).deviceType, 'laptop');
+  assert.equal(classifyLanDevice({ ip: '192.168.1.22', hostname: 'Living-Room-AppleTV.local' }).deviceType, 'tv');
+  assert.equal(classifyLanDevice({ ip: '192.168.1.1', hostname: '' }).deviceType, 'router');
+  assert.equal(classifyLanDevice({ ip: '192.168.1.55', hostname: '' }).name, 'Device • 192.168.1.55');
+  assert.equal(classifyLanDevice({ ip: '192.168.1.77', mac: 'B8:27:EB:11:22:33' }).vendor, 'Raspberry Pi');
+
+  // Mock scanner returning 3 LAN devices (one shares IP 127.0.0.1? No, use mock LAN IP to test merging)
+  let mockScanCount = 0;
+  const mockScanner = {
+    getDevices: () => [
+      { id: 'wifi_192_168_1_55', ip: '192.168.1.55', name: 'Device • 192.168.1.55', label: 'Network Device · 192.168.1.55', deviceType: 'other', status: 'on-wifi' },
+      { id: 'wifi_192_168_1_1', ip: '192.168.1.1', name: 'Router • 192.168.1.1', label: 'Wi-Fi Router · 192.168.1.1', deviceType: 'router', status: 'on-wifi' },
+    ],
+    getStatus: () => ({ scanning: false, lastScannedAt: Date.now(), deviceCount: 2, error: null }),
+    async scan({ manual }) {
+      mockScanCount += 1;
+      assert.equal(manual, true);
+      signaling.broadcastLanUpdate({ status: this.getStatus() });
+      return { devices: this.getDevices(), status: this.getStatus() };
+    },
+  };
+
+  // Real scanner smoke test (must never throw even in restricted sandbox)
+  const realScanner = new LanNetworkScanner();
+  const realResult = await realScanner.scan({ manual: false });
+  assert.ok(Array.isArray(realResult.devices));
+  assert.equal(realResult.status.scanning, false);
+
   const app = express();
   const relay = new LanStreamRelay();
-  const signaling = createSignalingServer({ streamRelay: relay });
+  const signaling = createSignalingServer({ streamRelay: relay, lanScanner: mockScanner });
 
   app.post('/api/stream/:transferId/:fileIndex', (req, res) => relay.handleUpload(req, res));
   app.get('/api/stream/:transferId/:fileIndex', (req, res) => relay.handleDownload(req, res));
   app.delete('/api/stream/:transferId', (req, res) => relay.handleCancel(req, res));
+  app.get('/api/devices', (req, res) => {
+    const readyPeers = signaling.getReadyPeers('local');
+    const readyIps = new Set(readyPeers.map((p) => p.ip));
+    res.json({
+      readyPeers,
+      onWifiDevices: mockScanner.getDevices().filter((d) => !readyIps.has(d.ip)),
+      status: mockScanner.getStatus(),
+    });
+  });
 
   const server = http.createServer(app);
   server.on('upgrade', (req, socket, head) => signaling.handleUpgrade(req, socket, head));
@@ -44,14 +93,30 @@ async function run() {
   let wsA;
   let wsB;
   try {
-    // 1. Connect two peers
+    // 1. Connect two peers & verify welcome includes lanDevices + status: 'ready'
     wsA = new WebSocket(`${baseWs}?peerId=peer_alpha_001`);
     await new Promise((r) => wsA.once('open', r));
     const welcomeA = waitForMsg(wsA, (m) => m.type === 'welcome');
     wsA.send(JSON.stringify({ type: 'join', name: 'Cyan Fox', deviceType: 'laptop' }));
     const wA = await welcomeA;
     assert.equal(wA.self.name, 'Cyan Fox');
+    assert.equal(wA.self.status, 'ready');
     assert.equal(wA.peers.length, 0);
+    assert.equal(wA.lanDevices.length, 2);
+
+    // Trigger manual rescan via WS
+    const rescanEvt = waitForMsg(wsA, (m) => m.type === 'lan-devices');
+    wsA.send(JSON.stringify({ type: 'rescan' }));
+    const rescanned = await rescanEvt;
+    assert.equal(mockScanCount, 1);
+    assert.equal(rescanned.devices.length, 2);
+
+    // Check /api/devices
+    const devsResp = await fetch(`${baseHttp}/api/devices`);
+    assert.equal(devsResp.status, 200);
+    const devsJson = await devsResp.json();
+    assert.equal(devsJson.readyPeers.length, 1);
+    assert.equal(devsJson.onWifiDevices.length, 2);
 
     wsB = new WebSocket(`${baseWs}?peerId=peer_bravo_002`);
     await new Promise((r) => wsB.once('open', r));
@@ -60,6 +125,7 @@ async function run() {
     wsB.send(JSON.stringify({ type: 'join', name: 'Amber Lynx', deviceType: 'phone' }));
     const [jA, wB] = await Promise.all([peerJoinedA, welcomeB]);
     assert.equal(jA.peer.name, 'Amber Lynx');
+    assert.equal(jA.peer.status, 'ready');
     assert.equal(wB.peers.length, 1);
     assert.equal(wB.peers[0].name, 'Cyan Fox');
 
@@ -140,7 +206,7 @@ async function run() {
     const leftMsg = await leftOnA;
     assert.equal(leftMsg.peerId, 'peer_bravo_002');
 
-    console.log('PASS: All signaling, text-share, decline, unauthorized-token, 1.2MB zero-disk stream relay SHA-256, and disconnect tests passed!');
+    console.log('PASS: LAN scanner unit tests, real smoke scan, WS rescan, /api/devices, signaling, text-share, decline, unauthorized-token, 1.2MB SHA-256 relay, and disconnect tests passed!');
   } finally {
     try { wsA?.close(); } catch {}
     try { wsB?.close(); } catch {}
